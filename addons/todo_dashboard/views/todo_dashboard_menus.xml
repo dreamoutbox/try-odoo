@@ -4,9 +4,21 @@
               name="Todo Dashboard"
               sequence="30"/>
 
-    <menuitem id="menu_todo_dashboard_summaries"
-              name="Summaries"
+    <menuitem id="menu_todo_dashboard_all"
+              name="All Tasks"
               parent="menu_todo_dashboard_root"
-              action="action_todo_summary"
+              action="action_todo_dashboard_all"
               sequence="10"/>
+
+    <menuitem id="menu_todo_dashboard_open"
+              name="Open Tasks"
+              parent="menu_todo_dashboard_root"
+              action="action_todo_dashboard_open"
+              sequence="20"/>
+
+    <menuitem id="menu_todo_dashboard_high_priority"
+              name="High Priority"
+              parent="menu_todo_dashboard_root"
+              action="action_todo_dashboard_high_priority"
+              sequence="30"/>
 </odoo>

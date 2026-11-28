@@ -166,10 +166,10 @@ docker compose exec odoo odoo -d odoo_dev -i todo_app_ext --without-demo --test-
 
 ## 8. Standalone App Reading Another App's Data (`addons/todo_dashboard`)
 
-`addons/todo_dashboard` is a standalone app (`"application": True`) with its own model (`todo.summary`), views, and top-level **Todo Dashboard** menu. Instead of extending `todo.task`, it depends on `todo_app` and queries `self.env["todo.task"].search(...)` on demand:
+`addons/todo_dashboard` is a standalone app (`"application": True`) with its own read-only views, top-level **Todo Dashboard** menu (**All Tasks**, **Open Tasks**, **High Priority**), and stateless `AbstractModel` (`todo.dashboard.service`) that loads live data directly from `todo_app`'s `todo.task` model without creating duplicate tables:
 
-- **Load Tasks from Todo App (`action_load_tasks`)**: Queries `todo.task` records matching the chosen scope (`All Tasks`, `Open Tasks Only`, `High Priority Tasks`), computes per-state counts, links the records in `task_ids`, and generates a text breakdown.
-- **Open Source Tasks (`action_open_source_tasks`)**: Opens the matched `todo.task` records directly in `todo_app`'s list/form views.
+- **`get_tasks(state, priority)` / `get_task_counts()`**: Query live `todo.task` records and counts via `self.env["todo.task"]`.
+- **`action_open_tasks(title, domain)`**: Invoked by server actions on the dashboard menus to open live `todo.task` records using `todo_dashboard`'s own list and search views.
 
 Install and run its unit tests:
 

@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_todo_dashboard_task_list" model="ir.ui.view">
+        <field name="name">todo.dashboard.task.list</field>
+        <field name="model">todo.task</field>
+        <field name="arch" type="xml">
+            <list string="Todo Dashboard Tasks"
+                  create="false"
+                  delete="false"
+                  decoration-muted="state == 'done'">
+                <field name="name"/>
+                <field name="user_id" widget="many2one_avatar_user"/>
+                <field name="deadline"/>
+                <field name="priority" widget="priority"/>
+                <field name="state"
+                       widget="badge"
+                       decoration-info="state == 'todo'"
+                       decoration-warning="state == 'in_progress'"
+                       decoration-success="state == 'done'"/>
+                <field name="is_done"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_todo_dashboard_task_search" model="ir.ui.view">
+        <field name="name">todo.dashboard.task.search</field>
+        <field name="model">todo.task</field>
+        <field name="arch" type="xml">
+            <search string="Filter Todo Tasks">
+                <field name="name"/>
+                <field name="user_id"/>
+                <filter name="filter_open"
+                        string="Open"
+                        domain="[('state', '!=', 'done')]"/>
+                <filter name="filter_in_progress"
+                        string="In Progress"
+                        domain="[('state', '=', 'in_progress')]"/>
+                <filter name="filter_done"
+                        string="Done"
+                        domain="[('state', '=', 'done')]"/>
+                <filter name="filter_high_priority"
+                        string="High Priority"
+                        domain="[('priority', '=', '2')]"/>
+                <group>
+                    <filter name="group_by_state"
+                            string="Status"
+                            context="{'group_by': 'state'}"/>
+                    <filter name="group_by_priority"
+                            string="Priority"
+                            context="{'group_by': 'priority'}"/>
+                    <filter name="group_by_assignee"
+                            string="Assignee"
+                            context="{'group_by': 'user_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_todo_dashboard_all" model="ir.actions.server">
+        <field name="name">All Tasks</field>
+        <field name="model_id" ref="todo_app.model_todo_task"/>
+        <field name="state">code</field>
+        <field name="code">action = env["todo.dashboard.service"].action_open_tasks()</field>
+    </record>
+
+    <record id="action_todo_dashboard_open" model="ir.actions.server">
+        <field name="name">Open Tasks</field>
+        <field name="model_id" ref="todo_app.model_todo_task"/>
+        <field name="state">code</field>
+        <field name="code">action = env["todo.dashboard.service"].action_open_tasks(title="Open Todo Tasks", domain=[("state", "!=", "done")])</field>
+    </record>
+
+    <record id="action_todo_dashboard_high_priority" model="ir.actions.server">
+        <field name="name">High Priority</field>
+        <field name="model_id" ref="todo_app.model_todo_task"/>
+        <field name="state">code</field>
+        <field name="code">action = env["todo.dashboard.service"].action_open_tasks(title="High Priority Tasks", domain=[("priority", "=", "2")])</field>
+    </record>
+</odoo>

@@ -1,1 +1,1 @@
-from . import test_todo_summary
+from . import test_todo_dashboard_service
