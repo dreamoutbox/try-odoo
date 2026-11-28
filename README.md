@@ -149,3 +149,17 @@ Install and run its unit tests:
 ```bash
 docker compose exec odoo odoo -d odoo_dev -i file_upload_demo --without-demo --test-enable --test-tags /file_upload_demo --http-port=8070 --stop-after-init
 ```
+
+## 7. Extending Another Addon (`addons/todo_app_ext`)
+
+`addons/todo_app_ext` depends on `todo_app` (`"depends": ["todo_app"]`) and modifies it without editing any files inside `addons/todo_app/`:
+
+- **Model inheritance (`_inherit = "todo.task"`)**: Adds `estimated_hours` and `completed_at` fields, and overrides `action_mark_done` / `action_reset` using `super()`.
+- **View inheritance (`inherit_id` + `<xpath>`)**: Injects the new fields into `todo_app`'s existing list and form views.
+- **Cross-addon data modification (`data/todo_task_data.xml`)**: Updates `todo_app.action_todo_task` by its full XML ID and seeds a sample `todo.task` record inside `<data noupdate="1">`.
+
+Install and run its unit tests:
+
+```bash
+docker compose exec odoo odoo -d odoo_dev -i todo_app_ext --without-demo --test-enable --test-tags /todo_app_ext --http-port=8070 --stop-after-init
+```

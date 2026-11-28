@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Modify an existing record owned by todo_app using its full XML ID. -->
+    <record id="todo_app.action_todo_task" model="ir.actions.act_window">
+        <field name="name">Tracked Tasks</field>
+    </record>
+
+    <!-- Seed a sample todo.task record once on install (noupdate prevents overwriting user edits). -->
+    <data noupdate="1">
+        <record id="todo_task_sample_ext" model="todo.task">
+            <field name="name">Review extended Todo fields</field>
+            <field name="estimated_hours">1.5</field>
+            <field name="description">Created by todo_app_ext to demonstrate cross-addon data creation.</field>
+        </record>
+    </data>
+</odoo>

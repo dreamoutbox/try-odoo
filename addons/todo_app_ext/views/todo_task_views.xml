@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_todo_task_list_ext" model="ir.ui.view">
+        <field name="name">todo.task.list.ext</field>
+        <field name="model">todo.task</field>
+        <field name="inherit_id" ref="todo_app.view_todo_task_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='deadline']" position="after">
+                <field name="estimated_hours" optional="show"/>
+                <field name="completed_at" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_todo_task_form_ext" model="ir.ui.view">
+        <field name="name">todo.task.form.ext</field>
+        <field name="model">todo.task</field>
+        <field name="inherit_id" ref="todo_app.view_todo_task_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='deadline']" position="after">
+                <field name="estimated_hours"/>
+            </xpath>
+            <xpath expr="//field[@name='is_done']" position="after">
+                <field name="completed_at" readonly="1"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>
