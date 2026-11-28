@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_file_upload_item_list" model="ir.ui.view">
+        <field name="name">file.upload.item.list</field>
+        <field name="model">file.upload.item</field>
+        <field name="arch" type="xml">
+            <list string="Uploaded Files">
+                <field name="name"/>
+                <field name="display_filenames"/>
+                <field name="file_size_display"/>
+                <field name="uploaded_by_id" widget="many2one_avatar_user"/>
+                <field name="create_date"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_file_upload_item_form" model="ir.ui.view">
+        <field name="name">file.upload.item.form</field>
+        <field name="model">file.upload.item</field>
+        <field name="arch" type="xml">
+            <form string="File Upload">
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Document title..."/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Single File Upload">
+                            <field name="file_name" invisible="1"/>
+                            <field name="file_data" filename="file_name" widget="binary"/>
+                            <field name="file_size_display" readonly="1"/>
+                        </group>
+                        <group string="Details">
+                            <field name="uploaded_by_id" readonly="1"/>
+                            <field name="create_date" readonly="1"/>
+                        </group>
+                    </group>
+                    <group string="Multiple File Upload">
+                        <field name="attachment_ids" widget="many2many_binary" nolabel="1"/>
+                    </group>
+                    <notebook>
+                        <page string="Description">
+                            <field name="notes" placeholder="Optional notes about these files..."/>
+                        </page>
+                    </notebook>
+                    <div class="d-flex justify-content-end gap-2 mt-4">
+                        <button name="action_save"
+                                string="Save"
+                                type="object"
+                                class="btn-primary"/>
+                        <button name="action_cancel"
+                                string="Cancel"
+                                type="object"
+                                class="btn-secondary"/>
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_file_upload_item_search" model="ir.ui.view">
+        <field name="name">file.upload.item.search</field>
+        <field name="model">file.upload.item</field>
+        <field name="arch" type="xml">
+            <search string="Search Uploads">
+                <field name="name"/>
+                <field name="display_filenames"/>
+                <field name="uploaded_by_id"/>
+                <filter name="filter_with_file"
+                        string="Has Primary File"
+                        domain="[('file_size', '>', 0)]"/>
+                <group>
+                    <filter name="group_by_uploader"
+                            string="Uploaded By"
+                            context="{'group_by': 'uploaded_by_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_file_upload_item" model="ir.actions.act_window">
+        <field name="name">Uploads</field>
+        <field name="res_model">file.upload.item</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

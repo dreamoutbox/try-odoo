@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_file_upload_root"
+              name="File Uploads"
+              sequence="20"/>
+
+    <menuitem id="menu_file_upload_items"
+              name="Uploads"
+              parent="menu_file_upload_root"
+              action="action_file_upload_item"
+              sequence="10"/>
+</odoo>

@@ -136,3 +136,16 @@ docker compose exec odoo odoo -d odoo_dev -u todo_app --no-http --stop-after-ini
 ```bash
 docker compose exec odoo odoo -d odoo_dev -u todo_app --test-enable --test-tags /todo_app --http-port=8070 --stop-after-init
 ```
+
+## 6. File Upload Addon Example (`addons/file_upload_demo`)
+
+`addons/file_upload_demo` demonstrates both standard Odoo 20 file-upload patterns:
+
+- **Single file upload**: `fields.Binary(attachment=True)` paired with a filename `fields.Char` and `<field name="file_data" filename="file_name" widget="binary"/>`. Uses Odoo 20's `BinaryValue` / `BinaryBytes` API (`record.file_data.size`, `record.file_data.filename`) to compute byte size and enforce a 5 MB size limit plus an extension allowlist (`AllowedExtension`).
+- **Multiple file upload**: `fields.Many2many("ir.attachment")` rendered with `widget="many2many_binary"`.
+
+Install and run its unit tests:
+
+```bash
+docker compose exec odoo odoo -d odoo_dev -i file_upload_demo --without-demo --test-enable --test-tags /file_upload_demo --http-port=8070 --stop-after-init
+```
