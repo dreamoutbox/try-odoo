@@ -1,0 +1,138 @@
+# Odoo 20 Module Development Tutorial (Todo App)
+
+A minimal, working example showing how to run **Odoo 20** with **PostgreSQL 18** in Docker Compose and build a custom Odoo module (`todo_app`) from scratch.
+
+## Prerequisites
+
+- Docker and Docker Compose (`docker compose version`)
+
+## Project Structure
+
+```text
+.
+├── docker-compose.yml              # Odoo 20 + PostgreSQL 18 stack
+├── config/
+│   └── odoo.conf                   # Odoo server configuration
+├── scripts/
+│   ├── start.sh                    # Start the Docker Compose stack
+│   └── stop.sh                     # Stop the stack (--clean wipes volumes)
+└── addons/
+    └── todo_app/                   # Custom Odoo 20 module
+        ├── __init__.py             # Python package entry point
+        ├── __manifest__.py         # Module metadata and load order
+        ├── models/
+        │   ├── __init__.py
+        │   ├── todo_state.py       # Enum for task workflow states
+        │   ├── todo_priority.py    # Enum for task priority levels
+        │   └── todo_task.py        # ORM model (todo.task) and actions
+        ├── security/
+        │   └── ir.access.csv       # Model access control rules (ACLs)
+        ├── views/
+        │   ├── todo_task_views.xml # List, form, search views + window action
+        │   └── todo_menus.xml      # Navigation menus
+        └── tests/
+            ├── __init__.py
+            └── test_todo_task.py   # Odoo TransactionCase unit tests
+```
+
+## 1. Start and Stop the Server
+
+Start Odoo 20 and PostgreSQL 18:
+
+```bash
+./scripts/start.sh
+```
+
+Stop the containers (keeps database data):
+
+```bash
+./scripts/stop.sh
+```
+
+Stop the containers and wipe all database/filestore volumes for a fresh start:
+
+```bash
+./scripts/stop.sh --clean
+```
+
+Follow server logs at any time:
+
+```bash
+docker compose logs -f odoo
+```
+
+## 2. Create a Database and Install `todo_app`
+
+### Option A: Using the Web UI
+
+1. Open `http://localhost:8069`.
+2. On the Database Manager page, create a database:
+   - **Master Password**: `admin` (defined in `config/odoo.conf`)
+   - **Database Name**: `odoo_dev`
+   - **Email / Password**: choose any credentials for your local admin user
+3. After logging in, enable **Developer Mode**:
+   - Open **Settings** -> scroll to the bottom -> click **Activate the developer mode**.
+4. Open **Apps** -> click **Update Apps List** -> confirm **Update**.
+5. Clear the default **Apps** search filter if needed, search for **Todo App**, and click **Activate**.
+6. Open the **Todo** app from the top-left app switcher to create and manage tasks.
+
+### Option B: Using the CLI (Fastest for Development)
+
+Initialize a database and install `todo_app` in one command:
+
+```bash
+docker compose exec odoo odoo -d odoo_dev -i todo_app --without-demo --no-http --stop-after-init
+```
+
+Then open `http://localhost:8069` and sign in with the default admin credentials (`admin` / `admin`).
+
+## 3. How an Odoo 20 Module Works
+
+Every Odoo module is a Python package placed inside an addons directory (`./addons`, mounted to `/mnt/extra-addons` in the container).
+
+### Manifest (`addons/todo_app/__manifest__.py`)
+
+Declares the module's name, version (`20.0.1.0.0`), dependencies (`["base"]`), and the ordered list of data files Odoo loads when installing or upgrading the module:
+
+- `security/ir.access.csv` is loaded first so users have permission to read/write the model before views reference it.
+- `views/todo_task_views.xml` defines the views and window action (`action_todo_task`).
+- `views/todo_menus.xml` attaches menu items to `action_todo_task`.
+
+### ORM Model (`addons/todo_app/models/todo_task.py`)
+
+Odoo models inherit from `models.Model`:
+
+- `_name = "todo.task"` creates the PostgreSQL table `todo_task`.
+- Fields (`Char`, `Text`, `Date`, `Selection`, `Many2one`, `Boolean`) define database columns and UI metadata.
+- `@api.depends("state")` recomputes `is_done` automatically whenever `state` changes.
+- `action_start`, `action_mark_done`, and `action_reset` are Python methods invoked directly by `<button type="object" .../>` elements in the form view.
+
+### Security (`addons/todo_app/security/ir.access.csv`)
+
+Odoo denies access to custom models by default until an access rule is defined. In Odoo 20, `ir.access` replaces the legacy `ir.model.access` model: `ir.access.csv` grants internal users (`base.group_user`) `crud` (create, read, update, delete) permissions on `todo.task`.
+
+### Views and Menus (`addons/todo_app/views/`)
+
+- **List view (`<list>`)**: Odoo 20 uses `<list>` (replacing the legacy `<tree>` tag) with `widget="badge"` and `decoration-*` expressions for status styling.
+- **Form view (`<form>`)**: Uses `<header>` for workflow buttons and a `widget="statusbar"` field, plus modern `invisible="..."` expressions (instead of legacy `attrs`).
+- **Search view (`<search>`)**: Adds quick filters (`Open`, `Done`, `My Tasks`) and group-by options (`Status`, `Assignee`).
+- **Action & Menus**: `ir.actions.act_window` connects the model to its `list,form` views, and `<menuitem>` exposes the app in the top navigation bar.
+
+## 4. Day-to-Day Development Workflow
+
+`docker-compose.yml` starts Odoo with `--dev=reload,xml`:
+
+- **XML view changes**: Refresh the browser to see template/view updates immediately.
+- **Python model changes**: Odoo reloads Python automatically when files change. If you add/rename fields, update `ir.access.csv`, or modify `__manifest__.py`, upgrade the module so Odoo applies schema and data changes:
+
+```bash
+docker compose exec odoo odoo -d odoo_dev -u todo_app --no-http --stop-after-init
+```
+
+## 5. Running Module Unit Tests
+
+`addons/todo_app/tests/test_todo_task.py` uses Odoo's `TransactionCase` to test task defaults and workflow transitions. Run the test suite inside the container:
+
+```bash
+docker compose exec odoo odoo -d odoo_dev -u todo_app --test-enable --test-tags /todo_app --http-port=8070 --stop-after-init
+```
