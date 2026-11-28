@@ -3,7 +3,7 @@
     "version": "20.0.1.0.0",
     "summary": "Demonstrates single and multi-file uploads with validation in Odoo 20",
     "category": "Tools",
-    "author": "Try Odoo",
+    "author": "dreamoutbox",
     "license": "LGPL-3",
     "depends": ["base"],
     "data": [
