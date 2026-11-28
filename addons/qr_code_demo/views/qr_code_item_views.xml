@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_qr_code_item_list" model="ir.ui.view">
+        <field name="name">qr.code.item.list</field>
+        <field name="model">qr.code.item</field>
+        <field name="arch" type="xml">
+            <list string="QR Codes">
+                <field name="qr_image" widget="image" options="{'size': [48, 48]}"/>
+                <field name="name"/>
+                <field name="content"/>
+                <field name="error_correction"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_qr_code_item_form" model="ir.ui.view">
+        <field name="name">qr.code.item.form</field>
+        <field name="model">qr.code.item</field>
+        <field name="arch" type="xml">
+            <form string="QR Code">
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="QR code label..."/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Input">
+                            <field name="content" placeholder="https://example.com or any text..."/>
+                            <field name="error_correction"/>
+                            <field name="box_size"/>
+                        </group>
+                        <group string="Generated QR Code">
+                            <field name="qr_image"
+                                   widget="image"
+                                   nolabel="1"
+                                   options="{'size': [240, 240]}"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_qr_code_item_search" model="ir.ui.view">
+        <field name="name">qr.code.item.search</field>
+        <field name="model">qr.code.item</field>
+        <field name="arch" type="xml">
+            <search string="Search QR Codes">
+                <field name="name"/>
+                <field name="content"/>
+                <group>
+                    <filter name="group_by_error_correction"
+                            string="Error Correction"
+                            context="{'group_by': 'error_correction'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_qr_code_item" model="ir.actions.act_window">
+        <field name="name">QR Codes</field>
+        <field name="res_model">qr.code.item</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

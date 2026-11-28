@@ -176,3 +176,17 @@ Install and run its unit tests:
 ```bash
 docker compose exec odoo odoo -d odoo_dev -i todo_dashboard --without-demo --test-enable --test-tags /todo_dashboard --http-port=8070 --stop-after-init
 ```
+
+## 9. Using External Python Packages (`addons/qr_code_demo`)
+
+`addons/qr_code_demo` is a standalone app (`"application": True`) that calls the external `qrcode` Python package to render PNG QR codes directly in Odoo views:
+
+- **`requirements.txt` & `Dockerfile`**: Extends `odoo:20` and installs `qrcode` with `pip3` (`./scripts/start.sh` runs `docker compose up -d --build`).
+- **`__manifest__.py`**: Declares `"external_dependencies": {"python": ["qrcode"]}` so Odoo verifies the package before activating the module.
+- **`qr.code.item` model**: Uses `qrcode.QRCode` to render a PNG into `fields.Image` via Odoo 20's `BinaryBytes`.
+
+Install and run its unit tests:
+
+```bash
+docker compose exec odoo odoo -d odoo_dev -i qr_code_demo --without-demo --test-enable --test-tags /qr_code_demo --http-port=8070 --stop-after-init
+```

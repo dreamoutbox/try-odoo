@@ -7,7 +7,7 @@ PROJECT_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 cd "${PROJECT_ROOT}"
 
 echo "Starting Odoo 20 and PostgreSQL 18..."
-docker compose up -d
+docker compose up -d --build
 
 echo "Odoo 20 is starting at http://localhost:8069"
 echo "Run 'docker compose logs -f odoo' to follow server logs."

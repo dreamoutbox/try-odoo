@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_qr_code_root"
+              name="QR Codes"
+              sequence="40"/>
+
+    <menuitem id="menu_qr_code_items"
+              name="All QR Codes"
+              parent="menu_qr_code_root"
+              action="action_qr_code_item"
+              sequence="10"/>
+</odoo>
