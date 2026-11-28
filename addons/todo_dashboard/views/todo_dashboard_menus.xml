@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_todo_dashboard_root"
+              name="Todo Dashboard"
+              sequence="30"/>
+
+    <menuitem id="menu_todo_dashboard_summaries"
+              name="Summaries"
+              parent="menu_todo_dashboard_root"
+              action="action_todo_summary"
+              sequence="10"/>
+</odoo>

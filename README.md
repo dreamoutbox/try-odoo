@@ -163,3 +163,16 @@ Install and run its unit tests:
 ```bash
 docker compose exec odoo odoo -d odoo_dev -i todo_app_ext --without-demo --test-enable --test-tags /todo_app_ext --http-port=8070 --stop-after-init
 ```
+
+## 8. Standalone App Reading Another App's Data (`addons/todo_dashboard`)
+
+`addons/todo_dashboard` is a standalone app (`"application": True`) with its own model (`todo.summary`), views, and top-level **Todo Dashboard** menu. Instead of extending `todo.task`, it depends on `todo_app` and queries `self.env["todo.task"].search(...)` on demand:
+
+- **Load Tasks from Todo App (`action_load_tasks`)**: Queries `todo.task` records matching the chosen scope (`All Tasks`, `Open Tasks Only`, `High Priority Tasks`), computes per-state counts, links the records in `task_ids`, and generates a text breakdown.
+- **Open Source Tasks (`action_open_source_tasks`)**: Opens the matched `todo.task` records directly in `todo_app`'s list/form views.
+
+Install and run its unit tests:
+
+```bash
+docker compose exec odoo odoo -d odoo_dev -i todo_dashboard --without-demo --test-enable --test-tags /todo_dashboard --http-port=8070 --stop-after-init
+```

@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_todo_summary_list" model="ir.ui.view">
+        <field name="name">todo.summary.list</field>
+        <field name="model">todo.summary</field>
+        <field name="arch" type="xml">
+            <list string="Todo Summaries">
+                <field name="name"/>
+                <field name="scope"/>
+                <field name="total_count"/>
+                <field name="todo_count"/>
+                <field name="in_progress_count"/>
+                <field name="done_count"/>
+                <field name="last_synced_at"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_todo_summary_form" model="ir.ui.view">
+        <field name="name">todo.summary.form</field>
+        <field name="model">todo.summary</field>
+        <field name="arch" type="xml">
+            <form string="Todo Summary">
+                <header>
+                    <button name="action_load_tasks"
+                            string="Load Tasks from Todo App"
+                            type="object"
+                            class="btn-primary"/>
+                    <button name="action_open_source_tasks"
+                            string="Open Source Tasks"
+                            type="object"
+                            class="btn-secondary"
+                            invisible="total_count == 0"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Snapshot name..."/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Query Settings">
+                            <field name="scope"/>
+                            <field name="last_synced_at" readonly="1"/>
+                        </group>
+                        <group string="Counts from todo.task">
+                            <field name="total_count" readonly="1"/>
+                            <field name="todo_count" readonly="1"/>
+                            <field name="in_progress_count" readonly="1"/>
+                            <field name="done_count" readonly="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Fetched Tasks">
+                            <field name="task_ids" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="user_id" widget="many2one_avatar_user"/>
+                                    <field name="deadline"/>
+                                    <field name="priority" widget="priority"/>
+                                    <field name="state"
+                                           widget="badge"
+                                           decoration-info="state == 'todo'"
+                                           decoration-warning="state == 'in_progress'"
+                                           decoration-success="state == 'done'"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Text Breakdown">
+                            <field name="summary_text" readonly="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_todo_summary_search" model="ir.ui.view">
+        <field name="name">todo.summary.search</field>
+        <field name="model">todo.summary</field>
+        <field name="arch" type="xml">
+            <search string="Search Summaries">
+                <field name="name"/>
+                <field name="scope"/>
+                <group>
+                    <filter name="group_by_scope"
+                            string="Filter Scope"
+                            context="{'group_by': 'scope'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_todo_summary" model="ir.actions.act_window">
+        <field name="name">Summaries</field>
+        <field name="res_model">todo.summary</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

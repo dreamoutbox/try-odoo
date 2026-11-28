@@ -1,0 +1,2 @@
+id,name,model_id,group_id/id,operation,domain
+access_todo_summary_user,todo.summary user,todo.summary,base.group_user,crud,
