@@ -1,0 +1,8 @@
+[package]
+name = "odoo_rust_compute"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "odoo_rust_compute"
+crate-type = ["cdylib", "rlib"]

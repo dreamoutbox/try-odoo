@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_rust_compute_root"
+              name="Rust Compute"
+              sequence="50"/>
+
+    <menuitem id="menu_rust_compute_jobs"
+              name="Benchmarks"
+              parent="menu_rust_compute_root"
+              action="action_rust_compute_job"
+              sequence="10"/>
+</odoo>

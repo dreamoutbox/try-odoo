@@ -190,3 +190,18 @@ Install and run its unit tests:
 ```bash
 docker compose exec odoo odoo -d odoo_dev -i qr_code_demo --without-demo --test-enable --test-tags /qr_code_demo --http-port=8070 --stop-after-init
 ```
+
+## 10. Calling Rust Heavy Compute via FFI (`addons/rust_compute_demo`)
+
+`addons/rust_compute_demo` is a standalone app (`"application": True`) that calls a compiled Rust shared library (`libodoo_rust_compute.so`) from Odoo via Python's `ctypes` FFI and benchmarks it against pure Python:
+
+- **Rust library (`rust/compute_ffi/`)**: Compiles a `cdylib` exporting C-ABI functions (`count_primes`, `sum_of_squares_mod`) in a `rust:1-slim` Docker builder stage (`cargo test --release && cargo build --release`) and copies only the `.so` binary into `/usr/local/lib/`.
+- **Python FFI bridge (`addons/rust_compute_demo/models/rust_ffi_bridge.py`)**: Loads `/usr/local/lib/libodoo_rust_compute.so` with `ctypes.CDLL` and declares explicit `argtypes` / `restype`.
+- **Odoo UI (`rust.compute.job`)**: Click **Run Rust FFI** or **Benchmark: Rust vs Python** to compare results, timings (ms), and speedup factor.
+
+Build, install, and run its unit tests:
+
+```bash
+./scripts/start.sh
+docker compose exec odoo odoo -d odoo_dev -i rust_compute_demo --without-demo --test-enable --test-tags /rust_compute_demo --http-port=8070 --stop-after-init
+```
