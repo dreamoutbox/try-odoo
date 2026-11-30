@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem
+        id="menu_cron_job_demo_root"
+        name="Cron Jobs"
+        sequence="50"
+    />
+
+    <menuitem
+        id="menu_cron_job_logs"
+        name="Execution Logs"
+        parent="menu_cron_job_demo_root"
+        action="action_cron_job_logs"
+        sequence="10"
+    />
+
+    <menuitem
+        id="menu_cron_demo_schedules"
+        name="Scheduled Actions"
+        parent="menu_cron_job_demo_root"
+        action="action_cron_demo_schedules"
+        groups="base.group_system"
+        sequence="20"
+    />
+</odoo>

@@ -1,0 +1,45 @@
+/* Place the "Execution Logs" breadcrumb title before the action buttons without truncating it. */
+.o_cron_job_log_list .o_control_panel_breadcrumbs {
+    flex: 0 0 auto;
+    max-width: none;
+}
+
+.o_cron_job_log_list .o_control_panel_breadcrumbs > .o_breadcrumb {
+    order: 1;
+    flex: 0 0 auto;
+    margin-right: 0.75rem;
+    overflow: visible;
+}
+
+.o_cron_job_log_list .o_control_panel_breadcrumbs > .o_breadcrumb .o_last_breadcrumb_item,
+.o_cron_job_log_list .o_control_panel_breadcrumbs > .o_breadcrumb .o_last_breadcrumb_item span {
+    overflow: visible;
+    text-overflow: clip;
+    white-space: nowrap;
+}
+
+.o_cron_job_log_list .o_control_panel_breadcrumbs > .o_control_panel_main_buttons {
+    order: 2;
+    flex: 0 0 auto;
+}
+
+.o_cron_job_log_list .o_control_panel_breadcrumbs > .me-auto {
+    order: 3;
+}
+
+/* Render a visual "|" separator between "Run Cleanup Now" and "Refresh". */
+.o_cron_job_log_list .o_cron_refresh_btn {
+    position: relative;
+    margin-left: 1rem;
+}
+
+.o_cron_job_log_list .o_cron_refresh_btn::before {
+    content: "|";
+    position: absolute;
+    left: -0.65rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #adb5bd;
+    font-weight: 400;
+    pointer-events: none;
+}
