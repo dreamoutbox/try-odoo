@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Background worker woken immediately via cron._trigger() + 1-minute safety sweep -->
+    <record id="ir_cron_process_async_tasks" model="ir.cron">
+        <field name="name">Async Demo: Process Queued Background Tasks</field>
+        <field name="model_id" ref="model_async_task"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_process_queued_tasks()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">minutes</field>
+        <field name="priority">5</field>
+        <field name="active" eval="True"/>
+    </record>
+</odoo>

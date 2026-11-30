@@ -1,0 +1,16 @@
+/* Render a visual "|" separator before the Refresh button on the list header. */
+.o_async_task_list .o_async_refresh_btn {
+    position: relative;
+    margin-left: 1rem;
+}
+
+.o_async_task_list .o_async_refresh_btn::before {
+    content: "|";
+    position: absolute;
+    left: -0.65rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #adb5bd;
+    font-weight: 400;
+    pointer-events: none;
+}

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem
+        id="menu_async_task_demo_root"
+        name="Background Tasks"
+        sequence="55"
+    />
+
+    <menuitem
+        id="menu_async_tasks"
+        name="Tasks"
+        parent="menu_async_task_demo_root"
+        action="action_async_tasks"
+        sequence="10"
+    />
+
+    <menuitem
+        id="menu_async_worker_cron"
+        name="Worker Cron"
+        parent="menu_async_task_demo_root"
+        action="action_async_worker_cron"
+        groups="base.group_system"
+        sequence="20"
+    />
+</odoo>

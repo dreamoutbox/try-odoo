@@ -24,7 +24,9 @@
 
 - [x] CRON job
 
-- [ ] background task. request and no blocking.
+- [x] background task. request and no blocking.
+
+- [ ] kafka like, producer and consumer.
 
 - [ ] stripe payment integration
 
