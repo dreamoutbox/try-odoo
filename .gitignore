@@ -5,3 +5,5 @@ __pycache__/
 call_odoo_from_external/output/
 
 .env
+
+addons/web_responsive

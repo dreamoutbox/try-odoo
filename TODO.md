@@ -28,6 +28,14 @@
 
 - [x] kafka like, producer and consumer.
 
-- [ ] stripe payment integration
+- [x] stripe payment integration
 
 - [ ] connect to LLM API
+
+---
+
+### 12/1/2026
+
+- [x] app grid like odoo demo website
+
+- [ ] migrate project to odoo version 18
