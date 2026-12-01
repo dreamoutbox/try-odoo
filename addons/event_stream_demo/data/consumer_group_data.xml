@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="consumer_group_billing" model="event.consumer.group">
+        <field name="name">billing-service</field>
+        <field name="topic">orders</field>
+        <field name="handler">billing</field>
+        <field name="state">active</field>
+    </record>
+
+    <record id="consumer_group_inventory" model="event.consumer.group">
+        <field name="name">inventory-service</field>
+        <field name="topic">orders</field>
+        <field name="handler">inventory</field>
+        <field name="state">active</field>
+    </record>
+
+    <record id="consumer_group_analytics" model="event.consumer.group">
+        <field name="name">analytics-service</field>
+        <field name="topic">orders</field>
+        <field name="handler">analytics</field>
+        <field name="state">active</field>
+    </record>
+</odoo>

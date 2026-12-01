@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem
+        id="menu_event_stream_root"
+        name="Event Stream"
+        sequence="95"
+    />
+
+    <menuitem
+        id="menu_event_stream_messages"
+        name="Topic Stream (Producer)"
+        parent="menu_event_stream_root"
+        action="action_event_stream_message"
+        sequence="10"
+    />
+
+    <menuitem
+        id="menu_event_consumer_groups"
+        name="Consumer Groups"
+        parent="menu_event_stream_root"
+        action="action_event_consumer_group"
+        sequence="20"
+    />
+
+    <menuitem
+        id="menu_event_consumer_deliveries"
+        name="Delivery &amp; DLQ Log"
+        parent="menu_event_stream_root"
+        action="action_event_consumer_delivery"
+        sequence="30"
+    />
+</odoo>

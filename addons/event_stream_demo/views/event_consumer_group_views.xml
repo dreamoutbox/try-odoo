@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_event_consumer_group_list" model="ir.ui.view">
+        <field name="name">event.consumer.group.list</field>
+        <field name="model">event.consumer.group</field>
+        <field name="arch" type="xml">
+            <list string="Consumer Groups" class="o_event_stream_list">
+                <header>
+                    <button
+                        name="action_consume_now"
+                        type="object"
+                        string="Consume Pending Now"
+                        class="btn-primary"
+                        display="always"
+                    />
+                    <button
+                        name="action_refresh_groups"
+                        type="object"
+                        string="Refresh"
+                        icon="fa-refresh"
+                        class="btn-secondary o_event_refresh_btn"
+                        display="always"
+                    />
+                </header>
+                <field name="name"/>
+                <field name="topic" widget="badge"/>
+                <field name="handler"/>
+                <field name="state" widget="badge" decoration-success="state == 'active'" decoration-warning="state == 'paused'"/>
+                <field name="last_offset"/>
+                <field name="latest_topic_offset"/>
+                <field name="lag" decoration-danger="lag &gt; 0" decoration-success="lag == 0"/>
+                <field name="processed_count"/>
+                <field name="failed_count" decoration-danger="failed_count &gt; 0"/>
+                <field name="last_consumed_at"/>
+                <button
+                    name="action_pause"
+                    type="object"
+                    string="Pause"
+                    class="btn-secondary"
+                    invisible="state != 'active'"
+                />
+                <button
+                    name="action_resume"
+                    type="object"
+                    string="Resume"
+                    class="btn-primary"
+                    invisible="state != 'paused'"
+                />
+                <button
+                    name="action_replay_from_start"
+                    type="object"
+                    string="Replay from 0"
+                    class="btn-warning"
+                />
+            </list>
+        </field>
+    </record>
+
+    <record id="view_event_consumer_group_form" model="ir.ui.view">
+        <field name="name">event.consumer.group.form</field>
+        <field name="model">event.consumer.group</field>
+        <field name="arch" type="xml">
+            <form string="Consumer Group">
+                <header>
+                    <button
+                        name="action_consume_now"
+                        type="object"
+                        string="Consume Pending Now"
+                        class="btn-primary"
+                        invisible="state != 'active'"
+                    />
+                    <button
+                        name="action_pause"
+                        type="object"
+                        string="Pause"
+                        class="btn-secondary"
+                        invisible="state != 'active'"
+                    />
+                    <button
+                        name="action_resume"
+                        type="object"
+                        string="Resume"
+                        class="btn-primary"
+                        invisible="state != 'paused'"
+                    />
+                    <button
+                        name="action_replay_from_start"
+                        type="object"
+                        string="Replay from Offset 0"
+                        class="btn-warning"
+                    />
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Subscription">
+                            <field name="topic"/>
+                            <field name="handler"/>
+                            <field name="last_consumed_at"/>
+                        </group>
+                        <group string="Offset &amp; Lag">
+                            <field name="last_offset"/>
+                            <field name="latest_topic_offset"/>
+                            <field name="lag"/>
+                            <field name="processed_count"/>
+                            <field name="failed_count"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Delivery History">
+                            <field name="delivery_ids">
+                                <list string="Deliveries">
+                                    <field name="offset"/>
+                                    <field name="event_type" widget="badge"/>
+                                    <field name="status" widget="badge" decoration-success="status == 'processed'" decoration-muted="status == 'skipped'" decoration-danger="status == 'failed'"/>
+                                    <field name="result_message"/>
+                                    <field name="error_message"/>
+                                    <field name="duration_ms"/>
+                                    <field name="processed_at"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_event_consumer_group" model="ir.actions.act_window">
+        <field name="name">Consumer Groups</field>
+        <field name="res_model">event.consumer.group</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

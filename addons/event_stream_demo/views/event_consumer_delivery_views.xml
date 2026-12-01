@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_event_consumer_delivery_search" model="ir.ui.view">
+        <field name="name">event.consumer.delivery.search</field>
+        <field name="model">event.consumer.delivery</field>
+        <field name="arch" type="xml">
+            <search string="Search Deliveries">
+                <field name="group_id"/>
+                <field name="event_type"/>
+                <field name="result_message"/>
+                <filter name="filter_failed" string="Failed (DLQ)" domain="[('status', '=', 'failed')]"/>
+                <filter name="filter_processed" string="Processed" domain="[('status', '=', 'processed')]"/>
+                <filter name="filter_skipped" string="Skipped" domain="[('status', '=', 'skipped')]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_event_consumer_delivery_list" model="ir.ui.view">
+        <field name="name">event.consumer.delivery.list</field>
+        <field name="model">event.consumer.delivery</field>
+        <field name="arch" type="xml">
+            <list string="Delivery &amp; DLQ Log" class="o_event_stream_list" create="0">
+                <header>
+                    <button
+                        name="action_refresh_deliveries"
+                        type="object"
+                        string="Refresh"
+                        icon="fa-refresh"
+                        class="btn-secondary"
+                        display="always"
+                    />
+                </header>
+                <field name="processed_at"/>
+                <field name="group_id"/>
+                <field name="topic" widget="badge"/>
+                <field name="offset"/>
+                <field name="event_type" widget="badge"/>
+                <field name="status" widget="badge" decoration-success="status == 'processed'" decoration-muted="status == 'skipped'" decoration-danger="status == 'failed'"/>
+                <field name="result_message"/>
+                <field name="error_message"/>
+                <field name="duration_ms"/>
+                <button
+                    name="action_redrive_failed"
+                    type="object"
+                    string="Redrive (DLQ)"
+                    class="btn-warning"
+                    invisible="status != 'failed'"
+                />
+            </list>
+        </field>
+    </record>
+
+    <record id="view_event_consumer_delivery_form" model="ir.ui.view">
+        <field name="name">event.consumer.delivery.form</field>
+        <field name="model">event.consumer.delivery</field>
+        <field name="arch" type="xml">
+            <form string="Consumer Delivery" create="0" edit="0">
+                <header>
+                    <button
+                        name="action_redrive_failed"
+                        type="object"
+                        string="Redrive Failed Message (DLQ)"
+                        class="btn-warning"
+                        invisible="status != 'failed'"
+                    />
+                </header>
+                <sheet>
+                    <group>
+                        <group string="Delivery">
+                            <field name="group_id"/>
+                            <field name="message_id"/>
+                            <field name="topic"/>
+                            <field name="offset"/>
+                            <field name="event_type"/>
+                        </group>
+                        <group string="Outcome">
+                            <field name="status"/>
+                            <field name="result_message"/>
+                            <field name="duration_ms"/>
+                            <field name="processed_at"/>
+                        </group>
+                    </group>
+                    <group string="Error Details" invisible="not error_message">
+                        <field name="error_message" nolabel="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_event_consumer_delivery" model="ir.actions.act_window">
+        <field name="name">Delivery &amp; DLQ Log</field>
+        <field name="res_model">event.consumer.delivery</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

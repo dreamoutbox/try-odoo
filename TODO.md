@@ -26,7 +26,7 @@
 
 - [x] background task. request and no blocking.
 
-- [ ] kafka like, producer and consumer.
+- [x] kafka like, producer and consumer.
 
 - [ ] stripe payment integration
 

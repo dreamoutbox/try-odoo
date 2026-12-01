@@ -1,0 +1,4 @@
+id,name,model_id,group_id/id,operation,domain
+access_event_stream_message_user,event.stream.message.user,event.stream.message,base.group_user,crud,
+access_event_consumer_group_user,event.consumer.group.user,event.consumer.group,base.group_user,crud,
+access_event_consumer_delivery_user,event.consumer.delivery.user,event.consumer.delivery,base.group_user,crud,
