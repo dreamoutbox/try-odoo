@@ -38,4 +38,4 @@
 
 - [x] app grid like odoo demo website
 
-- [ ] migrate project to odoo version 18
+- [x] migrate project to odoo version 18

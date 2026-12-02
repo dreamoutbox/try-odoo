@@ -1,6 +1,6 @@
 # Odoo 18 Module Development Tutorial (Todo App)
 
-A minimal, working example showing how to run **Odoo 18** with **PostgreSQL 18** in Docker Compose and build a custom Odoo module (`todo_app`) from scratch.
+A minimal, working example showing how to run **Odoo 18** with **PostgreSQL 18** (plus **Adminer** for DB inspection) in Docker Compose and build custom Odoo modules from scratch. See [MIGRATION_20_TO_18.md](MIGRATION_20_TO_18.md) for notes on migrating this repository from Odoo 20 to Odoo 18.
 
 ## Prerequisites
 
@@ -60,6 +60,8 @@ Follow server logs at any time:
 ```bash
 docker compose logs -f odoo
 ```
+
+Inspect PostgreSQL tables via Adminer at `http://localhost:8080` (**System**: `PostgreSQL`, **Server**: `db`, **Username**: `odoo`, **Password**: `odoo`, **Database**: `odoo_dev`).
 
 ## 2. Create a Database and Install `todo_app`
 

@@ -30,6 +30,16 @@ services:
       - ./addons:/mnt/extra-addons
     command: [ "--dev=reload,xml" ]
 
+  adminer:
+    image: adminer:latest
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+      ADMINER_DEFAULT_SERVER: db
+
 volumes:
   odoo-db-data:
   odoo-web-data:
