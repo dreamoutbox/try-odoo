@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="ai_chat_demo.AllowedModelsField">
+        <div class="o_ai_chat_allowed_models">
+            <div class="o_ai_chat_allowed_row fw-bold">Model id</div>
+            <div t-foreach="state.rows" t-as="row" t-key="row.id" class="o_ai_chat_allowed_row">
+                <span class="o_ai_chat_allowed_name" t-esc="row.model_id"/>
+                <button type="button" class="btn btn-sm btn-link text-danger" title="Remove"
+                        t-on-click="() => this.removeRow(row)">
+                    <i class="fa fa-times"/>
+                </button>
+            </div>
+            <div class="o_ai_chat_allowed_row">
+                <input class="o_ai_chat_allowed_input" type="text"
+                       placeholder="Type a model id, e.g. openai/gpt-4o-mini"
+                       t-model="state.newModelId" t-on-keydown="onInputKeydown"/>
+                <button type="button" class="btn btn-primary btn-sm"
+                        t-att-disabled="!state.newModelId.trim()" t-on-click="addRow">Add model</button>
+            </div>
+        </div>
+    </t>
+</templates>

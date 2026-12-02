@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Chats may contain private data: each user sees only their own. -->
+    <record id="rule_ai_chat_own" model="ir.rule">
+        <field name="name">AI chat: own chats only</field>
+        <field name="model_id" ref="model_ai_chat"/>
+        <field name="domain_force">[('user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <record id="rule_ai_chat_message_own" model="ir.rule">
+        <field name="name">AI chat message: own chats only</field>
+        <field name="model_id" ref="model_ai_chat_message"/>
+        <field name="domain_force">[('chat_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+</odoo>

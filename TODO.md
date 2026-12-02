@@ -30,7 +30,7 @@
 
 - [x] stripe payment integration
 
-- [ ] connect to LLM API
+- [x] AI chat. connect to LLM API.
 
 ---
 

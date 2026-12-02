@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="ai_chat_demo.AiChatApp">
+        <div class="o_ai_chat">
+            <aside class="o_ai_chat_sidebar">
+                <button class="btn btn-primary o_ai_chat_new" t-on-click="startNewChat">+ New chat</button>
+                <ul class="o_ai_chat_list">
+                    <li t-foreach="state.chats" t-as="chat" t-key="chat.id"
+                        t-attf-class="o_ai_chat_item #{chat.id === state.activeChatId ? 'active' : ''}"
+                        t-on-click="() => this.selectChat(chat)">
+                        <span class="o_ai_chat_item_name" t-esc="chat.name"/>
+                        <button class="btn btn-sm o_ai_chat_delete" title="Delete"
+                                t-on-click.stop="() => this.deleteChat(chat)">
+                            <i class="fa fa-trash"/>
+                        </button>
+                    </li>
+                </ul>
+            </aside>
+
+            <section class="o_ai_chat_main">
+                <div class="o_ai_chat_messages" t-ref="messages">
+                    <div t-if="!state.messages.length" class="o_ai_chat_empty">
+                        How can I help you today?
+                    </div>
+                    <div t-foreach="state.messages" t-as="message" t-key="message.id"
+                         t-attf-class="o_ai_chat_row o_ai_chat_row_#{message.role}">
+                        <div class="o_ai_chat_bubble" t-esc="message.content"/>
+                    </div>
+                    <div t-if="state.isSending" class="o_ai_chat_row o_ai_chat_row_assistant">
+                        <div class="o_ai_chat_bubble o_ai_chat_thinking">Thinking...</div>
+                    </div>
+                </div>
+
+                <div class="o_ai_chat_composer">
+                    <div t-if="!state.allowedModels.length" class="text-danger small mb-1">
+                        No allowed models. Add some in Settings > AI Chat.
+                    </div>
+                    <div class="o_ai_chat_input_box">
+                        <textarea class="o_ai_chat_input" rows="2" placeholder="Message the AI..."
+                                  t-model="state.draft" t-on-keydown="onKeydown"/>
+                        <div class="o_ai_chat_input_actions">
+                            <select class="form-select form-select-sm o_ai_chat_model" t-model="state.selectedModel">
+                                <option t-foreach="state.allowedModels" t-as="modelId" t-key="modelId"
+                                        t-att-value="modelId" t-esc="modelId"/>
+                            </select>
+                            <button class="btn btn-primary btn-sm" t-att-disabled="state.isSending or !state.draft.trim()"
+                                    t-on-click="sendMessage">Send</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </t>
+</templates>

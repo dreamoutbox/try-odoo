@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- noupdate: module upgrades must not overwrite what the admin set in Settings. -->
+    <record id="param_openrouter_api_key" model="ir.config_parameter">
+        <field name="key">ai_chat_demo.openrouter_api_key</field>
+        <field name="value"></field>
+    </record>
+
+    <record id="allowed_model_gemma_26b" model="ai.chat.allowed.model">
+        <field name="sequence">10</field>
+        <field name="model_id">google/gemma-4-26b-a4b-it:free</field>
+    </record>
+    <record id="allowed_model_gemma_31b" model="ai.chat.allowed.model">
+        <field name="sequence">20</field>
+        <field name="model_id">google/gemma-4-31b-it:free</field>
+    </record>
+    <record id="allowed_model_nemotron_lightning" model="ai.chat.allowed.model">
+        <field name="sequence">30</field>
+        <field name="model_id">nvidia/nemotron-3.5-lightning:free</field>
+    </record>
+    <record id="allowed_model_nemotron_nano_omni" model="ai.chat.allowed.model">
+        <field name="sequence">40</field>
+        <field name="model_id">nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free</field>
+    </record>
+</odoo>
