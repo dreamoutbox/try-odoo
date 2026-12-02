@@ -1,4 +1,4 @@
-# Tutorial: Scheduled Actions (`ir.cron`) in Odoo 20
+# Tutorial: Scheduled Actions (`ir.cron`) in Odoo 18
 
 In Linux, you schedule recurring background jobs in `crontab`. In Odoo, the equivalent is **Scheduled Actions** stored in the `ir.cron` database model and executed automatically by Odoo's built-in cron worker thread.
 
@@ -10,7 +10,7 @@ This addon (`addons/cron_job_demo`) demonstrates two real-world cron patterns:
 
 ## Linux `crontab` vs Odoo `ir.cron`
 
-| Concept | Linux `crontab` | Odoo 20 `ir.cron` |
+| Concept | Linux `crontab` | Odoo 18 `ir.cron` |
 |---|---|---|
 | Where jobs live | `/etc/crontab` or `crontab -e` | `ir.cron` table in PostgreSQL (XML `data/` + editable in UI) |
 | Schedule syntax | `* * * * *` (minute/hour/day/month/dow) | `interval_number` + `interval_type` (`minutes`, `hours`, `days`, `weeks`, `months`) + `nextcall` |
@@ -37,7 +37,7 @@ addons/cron_job_demo/
 │   ├── cron_job_status.py          # Enum: success, failed
 │   └── cron_job_log.py             # Execution log model + _cron_* methods + UI buttons
 ├── security/
-│   └── ir.access.csv               # Odoo 20 ir.access rules for cron.job.log
+│   └── ir.model.access.csv         # Odoo 18 ir.model.access rules for cron.job.log
 ├── views/
 │   ├── cron_job_log_views.xml      # List, form, search views + header trigger buttons
 │   └── cron_job_menus.xml          # "Cron Jobs" app -> Execution Logs + Scheduled Actions
@@ -62,7 +62,7 @@ def _cron_record_heartbeat(self, trigger_source=CronTriggerSource.SCHEDULED.valu
 ```
 
 Key details:
-- Because `_cron_*` starts with `_`, it is **private** — it cannot be called directly from external `/json/2` RPC requests, only from inside Odoo (including `ir.cron`).
+- Because `_cron_*` starts with `_`, it is **private** — it cannot be called directly from external `/jsonrpc` requests, only from inside Odoo (including `ir.cron`).
 - Odoo automatically passes `lastcall` (previous successful run timestamp) in `self.env.context.get("lastcall")`.
 - Each cron execution runs in its own database transaction: if an unhandled exception is raised, Odoo rolls back the transaction and increments `failure_count`.
 
@@ -85,12 +85,12 @@ Key details:
 </odoo>
 ```
 
-Important notes for Odoo 20:
+Important notes for Odoo 18:
 - Always wrap `ir.cron` records in `<odoo noupdate="1">` so that when an admin pauses a job or changes its interval in the UI, upgrading the module (`-u cron_job_demo`) does **not** overwrite their settings.
 - `model_id` uses `ref="model_cron_job_log"` (Odoo auto-generates XML ID `model_<name_with_underscores>` for every model).
 - `state` must be `code`, and `code` calls `model.<method>()` where `model` is bound to `env[model_id.model]`.
 - `priority` ranges from `0` (highest) to `10` (lowest).
-- Older Odoo tutorials mention `numbercall` and `doall` — both were **removed** in Odoo 18+; do not include them in Odoo 20.
+- Older Odoo tutorials mention `numbercall` and `doall` — both were **removed** in Odoo 18+; do not include them.
 
 ---
 

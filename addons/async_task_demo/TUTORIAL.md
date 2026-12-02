@@ -51,11 +51,11 @@ User clicks "Run in Background"
   │     └─ On HTTP commit: Odoo emits PostgreSQL `NOTIFY cron_trigger`
   │
   └─► [Background Cron Worker — wakes up immediately via LISTEN cron_trigger]
-        4. Claims queued row -> sets state="running" -> _commit_progress(0)
+        4. Claims queued row -> sets state="running" -> _notify_progress() + cr.commit()
         5. Runs slow external call (e.g. GET https://httpbin.org/delay/5)
         6. Writes state="done" (or "failed") + duration + response preview
         7. Calls task.requested_by_id._bus_send("simple_notification", ...)
-        8. _commit_progress(1) commits task AND flushes WebSocket bus message
+        8. _notify_progress() + cr.commit() commits task AND flushes WebSocket bus message
              └─ User's browser receives toast anywhere in Odoo!
 ```
 
@@ -68,7 +68,7 @@ User clicks "Run in Background"
    - Returns `"tag": "display_notification"` with `"next": {"type": "ir.actions.client", "tag": "soft_reload"}` so the user gets instant feedback and the table updates immediately without stalling.
 
 2. **Isolated per-task commits in the worker** ([`_cron_process_queued_tasks`](models/async_task.py#L341-L386)):
-   - Commits `state = "running"` *before* calling `requests.get(...)` using `ir.cron._commit_progress(0)`, so anyone checking the UI sees `"Running"` live.
+   - Commits `state = "running"` *before* calling `requests.get(...)` using `ir.cron._notify_progress(...)` + `cr.commit()`, so anyone checking the UI sees `"Running"` live.
    - Wraps the target call in `try/except` inside [`_execute_single_task`](models/async_task.py#L403-L440) so one network timeout never crashes the batch.
 
 3. **Critical Gotcha — Notify `requested_by_id`, NOT `self.env.user`!**

@@ -1,10 +1,10 @@
+import base64
 import io
 
 import qrcode
 
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
-from odoo.tools.binary import BinaryBytes
 
 from .qr_error_correction import QrErrorCorrection
 
@@ -63,14 +63,14 @@ class QrCodeItem(models.Model):
 
     @api.depends("content", "error_correction", "box_size")
     def _compute_qr_image(self) -> None:
-        """Render the QR code as a PNG BinaryBytes value whenever inputs change.
+        """Render the QR code as base64-encoded PNG bytes whenever inputs change.
 
         Parameters:
             self (QrCodeItem): Recordset of QR code items to render.
 
         Example:
             item = env["qr.code.item"].create({"name": "Home", "content": "https://odoo.com"})
-            assert item.qr_image.content.startswith(b"\\x89PNG")
+            assert base64.b64decode(item.qr_image).startswith(b"\\x89PNG")
         """
         for record in self:
             if not record.content:
@@ -95,5 +95,4 @@ class QrCodeItem(models.Model):
             qr.make_image(fill_color="black", back_color="white").save(
                 buffer, format="PNG"
             )
-            filename = f"qr-{record.id or 'preview'}.png"
-            record.qr_image = BinaryBytes(buffer.getvalue(), filename=filename)
+            record.qr_image = base64.b64encode(buffer.getvalue())

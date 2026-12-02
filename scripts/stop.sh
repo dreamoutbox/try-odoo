@@ -7,10 +7,10 @@ PROJECT_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 cd "${PROJECT_ROOT}"
 
 if [[ "${1:-}" == "--clean" ]]; then
-  echo "Stopping Odoo 20 stack and removing volumes..."
+  echo "Stopping Odoo 18 stack and removing volumes..."
   docker compose down -v
   exit 0
 fi
 
-echo "Stopping Odoo 20 stack..."
+echo "Stopping Odoo 18 stack..."
 docker compose down

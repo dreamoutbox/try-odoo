@@ -1,6 +1,6 @@
-# Built-in `payment_stripe` in Odoo 20
+# Built-in `payment_stripe` in Odoo 18
 
-Odoo 20 ships with a built-in `payment_stripe` module. It only depends on `payment`, so you can test real Stripe payments without installing Accounting (`account`) or eCommerce (`website_sale`).
+Odoo 18 ships with a built-in `payment_stripe` module. It only depends on `payment`, so you can test real Stripe payments without installing Accounting (`account`) or eCommerce (`website_sale`).
 
 ## How Built-in `payment_stripe` Works
 
@@ -11,7 +11,7 @@ Odoo 20 ships with a built-in `payment_stripe` module. It only depends on `payme
   - `GET /payment/stripe/return` — browser returns here after payment; Odoo fetches the `PaymentIntent` from the Stripe API and marks the transaction `done`.
   - `POST /payment/stripe/webhook` — receives async Stripe events (`payment_intent.succeeded`, etc.), verified with HMAC signature (`stripe_webhook_secret`).
 
-## Step-by-Step Setup in Local Odoo 20 (`odoo_dev`)
+## Step-by-Step Setup in Local Odoo 18 (`odoo_dev`)
 
 ### 1. Install `payment_stripe`
 
@@ -27,11 +27,11 @@ Without `account` or `website_sale` installed, `payment` does not add a top-leve
 - **Payment Providers**: `http://localhost:8069/odoo/action-payment.action_payment_provider`
 - Click **Stripe** to open its form.
 
-### 3. Configure Test Mode & Keys (Odoo 20 UI)
+### 3. Configure Test Mode & Keys (Odoo 18 UI)
 
-In Odoo 20, the legacy `State = Test Mode` field was replaced by two booleans:
+In Odoo 18, `payment.provider` uses **State** (`state`) and **Published** (`is_published`):
 
-- Leave **Live** (`is_live`) **unchecked** (enables Test Mode).
+- Set **State** to **Test Mode** (`state = 'test'`).
 - Turn **Published** (`is_published`) **on** so Stripe appears on the payment form.
 - Paste your `.env` values into:
   - **Publishable Key** (`pk_test_...`)

@@ -7,7 +7,7 @@ PROJECT_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 cd "${PROJECT_ROOT}"
 
 DB_NAME="${1:-odoo_dev}"
-OCA_BRANCH="${2:-20.0}"
+OCA_BRANCH="${2:-18.0}"
 OCA_REPO="https://github.com/OCA/web.git"
 TARGET_DIR="${PROJECT_ROOT}/addons/web_responsive"
 

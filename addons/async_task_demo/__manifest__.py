@@ -1,13 +1,13 @@
 {
     "name": "Async Task Demo",
-    "version": "20.0.1.0.0",
+    "version": "18.0.1.0.0",
     "summary": "Teaches non-blocking background tasks with ir.cron._trigger() and live bus notifications",
     "category": "Tools",
     "author": "dreamoutbox",
     "license": "LGPL-3",
     "depends": ["base", "bus"],
     "data": [
-        "security/ir.access.csv",
+        "security/ir.model.access.csv",
         "data/ir_cron_data.xml",
         "views/async_task_views.xml",
         "views/async_task_menus.xml",

@@ -33,7 +33,7 @@ class TestTodoTask(TransactionCase):
         Example:
             Run via: odoo -d odoo_dev --test-tags /todo_app --stop-after-init
         """
-        task = self.env["todo.task"].create({"name": "Ship Odoo 20 module"})
+        task = self.env["todo.task"].create({"name": "Ship Odoo 18 module"})
 
         task.action_start()
         self.assertEqual(task.state, TodoState.IN_PROGRESS.value)

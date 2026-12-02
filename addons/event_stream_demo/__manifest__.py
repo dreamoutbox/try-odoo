@@ -1,13 +1,13 @@
 {
     "name": "Event Stream (Kafka-Like)",
-    "version": "20.0.1.0.0",
+    "version": "18.0.1.0.0",
     "summary": "Teaches Kafka-style producer/consumer, transactional outbox, offsets, lag, and replay in Odoo",
     "category": "Tutorial",
     "author": "dreamoutbox",
     "license": "LGPL-3",
     "depends": ["base", "bus"],
     "data": [
-        "security/ir.access.csv",
+        "security/ir.model.access.csv",
         "data/consumer_group_data.xml",
         "data/ir_cron_data.xml",
         "views/event_stream_message_views.xml",

@@ -6,6 +6,7 @@ PROJECT_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 
 export ODOO_URL="${ODOO_URL:-http://localhost:8069}"
 export ODOO_DB="${ODOO_DB:-odoo_dev}"
+export ODOO_USER="${ODOO_USER:-admin}"
 
 if [[ -z "${ODOO_API_KEY:-}" ]]; then
     echo "ODOO_API_KEY is not set; generating a 1-day dev RPC API key from local Docker Odoo..."

@@ -1,6 +1,6 @@
 {
     "name": "Todo App Extensions",
-    "version": "20.0.1.0.0",
+    "version": "18.0.1.0.0",
     "summary": "Extends todo_app model, views, and data records without editing todo_app",
     "category": "Productivity",
     "author": "dreamoutbox",

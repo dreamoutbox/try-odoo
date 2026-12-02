@@ -13,21 +13,17 @@ class TodoTask(models.Model):
 
 Because `TodoTask` inherits from `odoo.models.Model` (which inherits from `BaseModel`), it automatically gets all of Odoo's standard ORM methods — `create`, `read`, `search`, `search_read`, `write`, `unlink`, etc. — without you writing a single line for them.
 
-And Odoo 20's `rpc` module registers **one generic dynamic HTTP route**:
+And Odoo 18's `rpc` module exposes **JSON-RPC (`POST /jsonrpc`)** with `service: "object"` and `method: "execute_kw"`.
 
-```text
-POST /json/2/<__model__>/<__method__>
-```
+When you call `object.execute_kw` for `todo.task.create`, Odoo looks up the model `env["todo.task"]`, checks that `create` is a public method (not starting with `_` and not marked `@api.private`), checks your user's `ir.model.access` permissions, and invokes it.
 
-When you call `POST /json/2/todo.task/create`, Odoo looks up the model `env["todo.task"]`, checks that `create` is a public method (not starting with `_` and not marked `@api.private`), checks your user's `ir.access` permissions, and invokes it.
-
-That is also why custom public methods you write on `TodoTask` — such as `action_start`, `action_mark_done`, and `action_reset` — are immediately callable at `/json/2/todo.task/action_mark_done` without writing any controller code.
+That is also why custom public methods you write on `TodoTask` — such as `action_start`, `action_mark_done`, and `action_reset` — are immediately callable via `object.execute_kw` without writing any controller code.
 
 ---
 
 ## Q2: Are there more built-in methods/routes like this? How should a developer remember them easily?
 
-Yes. Every `models.Model` exposes a small core set of public ORM methods over `/json/2/<model>/<method>`.
+Yes. Every `models.Model` exposes a small core set of public ORM methods over `POST /jsonrpc` (`object.execute_kw`).
 
 ### The Core Built-in Methods (Mental Model: 4 Groups)
 
@@ -57,13 +53,11 @@ Instead of memorizing dozens of methods, group them into **4 simple categories**
 
 1. **You only need 5 methods for 90% of work:**
    `create`, `search_read`, `read`, `write`, `unlink` — plus any `action_*` button methods defined on the model.
-2. **Use Odoo 20's built-in interactive API docs (`/doc`)**:
-   Odoo 20 ships with an API documentation browser right inside your running instance:
-   - Open `http://localhost:8069/doc` (or directly `http://localhost:8069/doc/todo.task`) while logged in.
-   - It lists every model, field, public method, parameter signature, and generates copy-pasteable `/json/2` request examples.
-   - Programmatically, you can also query `GET /doc-bearer/<model>.json` with your Bearer token.
-3. **Rule of thumb for the URL**:
-   If you can call `env["<model>"].<method>(...)` in Python and `<method>` does not start with `_`, then `POST /json/2/<model>/<method>` works with the same keyword arguments in JSON.
+2. **Inspect model fields & methods programmatically**:
+   - Call `fields_get` via `execute_kw` to inspect field types, labels, and selection values.
+   - Or inspect models in Odoo's web UI under **Settings -> Technical -> Database Structure -> Models** (requires Developer Mode).
+3. **Rule of thumb for `execute_kw`**:
+   If you can call `env["<model>"].<method>(...)` in Python and `<method>` does not start with `_`, then `object.execute_kw` on `POST /jsonrpc` can invoke it with `(args, kwargs)`.
 
 ---
 
@@ -73,18 +67,18 @@ Instead of memorizing dozens of methods, group them into **4 simple categories**
 
 ### Option 1: Pure HTTP with username + password (works only if 2FA is disabled)
 
-Odoo 20 does not expose a dedicated "exchange password for API key" endpoint on `/json/2` because minting a key (`res.users.apikeys.description.make_key`) is protected by `@check_identity`.
+Odoo 18 does not expose a dedicated "exchange password for API key" endpoint on `/jsonrpc` because minting a key (`res.users.apikeys.description.make_key`) is protected by `@check_identity`.
 
 You can replicate the 4 internal web-client HTTP requests the browser makes:
 1. `POST /web/session/authenticate` (`db`, `login`, `password`) -> returns a `session_id` cookie.
 2. `POST /web/session/identity/check` (with that cookie) -> confirms the password to satisfy `@check_identity`.
 3. `POST /web/dataset/call_kw/res.users.apikeys.description/create` -> creates the key request (`name`, `duration`).
-4. `POST /web/dataset/call_kw/res.users.apikeys.description/make_key` -> returns `result.context.default_key` (the new Bearer API key).
+4. `POST /web/dataset/call_kw/res.users.apikeys.description/make_key` -> returns `result.context.default_key` (the new API key).
 
 **Why this is discouraged in production:**
 - **Defeats the security purpose of API keys**: The external app still holds the raw admin password. If compromised, an attacker gets full admin login rather than a single revocable key.
 - **Breaks with 2FA/MFA**: Production admin accounts should have 2FA enabled, which blocks automated `/web/session/identity/check`.
-- **Relies on internal web-client routes**: `/web/dataset/call_kw` and `/web/session/identity/check` are internal web routes rather than a versioned external API contract like `/json/2`.
+- **Relies on internal web-client routes**: `/web/dataset/call_kw` and `/web/session/identity/check` are internal web routes rather than the external `/jsonrpc` contract.
 
 ### Option 2: Recommended Production Pattern
 

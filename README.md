@@ -1,6 +1,6 @@
-# Odoo 20 Module Development Tutorial (Todo App)
+# Odoo 18 Module Development Tutorial (Todo App)
 
-A minimal, working example showing how to run **Odoo 20** with **PostgreSQL 18** in Docker Compose and build a custom Odoo module (`todo_app`) from scratch.
+A minimal, working example showing how to run **Odoo 18** with **PostgreSQL 18** in Docker Compose and build a custom Odoo module (`todo_app`) from scratch.
 
 ## Prerequisites
 
@@ -10,14 +10,14 @@ A minimal, working example showing how to run **Odoo 20** with **PostgreSQL 18**
 
 ```text
 .
-├── docker-compose.yml              # Odoo 20 + PostgreSQL 18 stack
+├── docker-compose.yml              # Odoo 18 + PostgreSQL 18 stack
 ├── config/
 │   └── odoo.conf                   # Odoo server configuration
 ├── scripts/
 │   ├── start.sh                    # Start the Docker Compose stack
 │   └── stop.sh                     # Stop the stack (--clean wipes volumes)
 └── addons/
-    └── todo_app/                   # Custom Odoo 20 module
+    └── todo_app/                   # Custom Odoo 18 module
         ├── __init__.py             # Python package entry point
         ├── __manifest__.py         # Module metadata and load order
         ├── models/
@@ -26,7 +26,7 @@ A minimal, working example showing how to run **Odoo 20** with **PostgreSQL 18**
         │   ├── todo_priority.py    # Enum for task priority levels
         │   └── todo_task.py        # ORM model (todo.task) and actions
         ├── security/
-        │   └── ir.access.csv       # Model access control rules (ACLs)
+        │   └── ir.model.access.csv # Model access control rules (ACLs)
         ├── views/
         │   ├── todo_task_views.xml # List, form, search views + window action
         │   └── todo_menus.xml      # Navigation menus
@@ -37,7 +37,7 @@ A minimal, working example showing how to run **Odoo 20** with **PostgreSQL 18**
 
 ## 1. Start and Stop the Server
 
-Start Odoo 20 and PostgreSQL 18:
+Start Odoo 18 and PostgreSQL 18:
 
 ```bash
 ./scripts/start.sh
@@ -81,20 +81,20 @@ docker compose logs -f odoo
 Initialize a database and install `todo_app` in one command:
 
 ```bash
-docker compose exec odoo odoo -d odoo_dev -i todo_app --without-demo --no-http --stop-after-init
+docker compose exec odoo odoo -d odoo_dev -i todo_app --without-demo=all --no-http --stop-after-init
 ```
 
 Then open `http://localhost:8069` and sign in with the default admin credentials (`admin` / `admin`).
 
-## 3. How an Odoo 20 Module Works
+## 3. How an Odoo 18 Module Works
 
 Every Odoo module is a Python package placed inside an addons directory (`./addons`, mounted to `/mnt/extra-addons` in the container).
 
 ### Manifest (`addons/todo_app/__manifest__.py`)
 
-Declares the module's name, version (`20.0.1.0.0`), dependencies (`["base"]`), and the ordered list of data files Odoo loads when installing or upgrading the module:
+Declares the module's name, version (`18.0.1.0.0`), dependencies (`["base"]`), and the ordered list of data files Odoo loads when installing or upgrading the module:
 
-- `security/ir.access.csv` is loaded first so users have permission to read/write the model before views reference it.
+- `security/ir.model.access.csv` is loaded first so users have permission to read/write the model before views reference it.
 - `views/todo_task_views.xml` defines the views and window action (`action_todo_task`).
 - `views/todo_menus.xml` attaches menu items to `action_todo_task`.
 
@@ -107,13 +107,13 @@ Odoo models inherit from `models.Model`:
 - `@api.depends("state")` recomputes `is_done` automatically whenever `state` changes.
 - `action_start`, `action_mark_done`, and `action_reset` are Python methods invoked directly by `<button type="object" .../>` elements in the form view.
 
-### Security (`addons/todo_app/security/ir.access.csv`)
+### Security (`addons/todo_app/security/ir.model.access.csv`)
 
-Odoo denies access to custom models by default until an access rule is defined. In Odoo 20, `ir.access` replaces the legacy `ir.model.access` model: `ir.access.csv` grants internal users (`base.group_user`) `crud` (create, read, update, delete) permissions on `todo.task`.
+Odoo denies access to custom models by default until an access rule is defined. `ir.model.access.csv` grants internal users (`base.group_user`) read/write/create/unlink permissions (`1,1,1,1`) on `todo.task`.
 
 ### Views and Menus (`addons/todo_app/views/`)
 
-- **List view (`<list>`)**: Odoo 20 uses `<list>` (replacing the legacy `<tree>` tag) with `widget="badge"` and `decoration-*` expressions for status styling.
+- **List view (`<list>`)**: Odoo 18 uses `<list>` (replacing the legacy `<tree>` tag) with `widget="badge"` and `decoration-*` expressions for status styling.
 - **Form view (`<form>`)**: Uses `<header>` for workflow buttons and a `widget="statusbar"` field, plus modern `invisible="..."` expressions (instead of legacy `attrs`).
 - **Search view (`<search>`)**: Adds quick filters (`Open`, `Done`, `My Tasks`) and group-by options (`Status`, `Assignee`).
 - **Action & Menus**: `ir.actions.act_window` connects the model to its `list,form` views, and `<menuitem>` exposes the app in the top navigation bar.
@@ -123,7 +123,7 @@ Odoo denies access to custom models by default until an access rule is defined. 
 `docker-compose.yml` starts Odoo with `--dev=reload,xml`:
 
 - **XML view changes**: Refresh the browser to see template/view updates immediately.
-- **Python model changes**: Odoo reloads Python automatically when files change. If you add/rename fields, update `ir.access.csv`, or modify `__manifest__.py`, upgrade the module so Odoo applies schema and data changes:
+- **Python model changes**: Odoo reloads Python automatically when files change. If you add/rename fields, update `ir.model.access.csv`, or modify `__manifest__.py`, upgrade the module so Odoo applies schema and data changes:
 
 ```bash
 docker compose exec odoo odoo -d odoo_dev -u todo_app --no-http --stop-after-init
@@ -139,15 +139,15 @@ docker compose exec odoo odoo -d odoo_dev -u todo_app --test-enable --test-tags 
 
 ## 6. File Upload Addon Example (`addons/file_upload_demo`)
 
-`addons/file_upload_demo` demonstrates both standard Odoo 20 file-upload patterns:
+`addons/file_upload_demo` demonstrates both standard Odoo 18 file-upload patterns:
 
-- **Single file upload**: `fields.Binary(attachment=True)` paired with a filename `fields.Char` and `<field name="file_data" filename="file_name" widget="binary"/>`. Uses Odoo 20's `BinaryValue` / `BinaryBytes` API (`record.file_data.size`, `record.file_data.filename`) to compute byte size and enforce a 5 MB size limit plus an extension allowlist (`AllowedExtension`).
+- **Single file upload**: `fields.Binary(attachment=True)` paired with a filename `fields.Char` and `<field name="file_data" filename="file_name" widget="binary"/>`. Decodes base64 `bytes` via `base64.b64decode(record.file_data)` to compute byte size and enforce a 5 MB size limit plus an extension allowlist (`AllowedExtension`).
 - **Multiple file upload**: `fields.Many2many("ir.attachment")` rendered with `widget="many2many_binary"`.
 
 Install and run its unit tests:
 
 ```bash
-docker compose exec odoo odoo -d odoo_dev -i file_upload_demo --without-demo --test-enable --test-tags /file_upload_demo --http-port=8070 --stop-after-init
+docker compose exec odoo odoo -d odoo_dev -i file_upload_demo --without-demo=all --test-enable --test-tags /file_upload_demo --http-port=8070 --stop-after-init
 ```
 
 ## 7. Extending Another Addon (`addons/todo_app_ext`)
@@ -161,7 +161,7 @@ docker compose exec odoo odoo -d odoo_dev -i file_upload_demo --without-demo --t
 Install and run its unit tests:
 
 ```bash
-docker compose exec odoo odoo -d odoo_dev -i todo_app_ext --without-demo --test-enable --test-tags /todo_app_ext --http-port=8070 --stop-after-init
+docker compose exec odoo odoo -d odoo_dev -i todo_app_ext --without-demo=all --test-enable --test-tags /todo_app_ext --http-port=8070 --stop-after-init
 ```
 
 ## 8. Standalone App Reading Another App's Data (`addons/todo_dashboard`)
@@ -174,21 +174,21 @@ docker compose exec odoo odoo -d odoo_dev -i todo_app_ext --without-demo --test-
 Install and run its unit tests:
 
 ```bash
-docker compose exec odoo odoo -d odoo_dev -i todo_dashboard --without-demo --test-enable --test-tags /todo_dashboard --http-port=8070 --stop-after-init
+docker compose exec odoo odoo -d odoo_dev -i todo_dashboard --without-demo=all --test-enable --test-tags /todo_dashboard --http-port=8070 --stop-after-init
 ```
 
 ## 9. Using External Python Packages (`addons/qr_code_demo`)
 
 `addons/qr_code_demo` is a standalone app (`"application": True`) that calls the external `qrcode` Python package to render PNG QR codes directly in Odoo views:
 
-- **`requirements.txt` & `Dockerfile`**: Extends `odoo:20` and installs `qrcode` with `pip3` (`./scripts/start.sh` runs `docker compose up -d --build`).
+- **`requirements.txt` & `Dockerfile`**: Extends `odoo:18` and installs `qrcode` with `pip3` (`./scripts/start.sh` runs `docker compose up -d --build`).
 - **`__manifest__.py`**: Declares `"external_dependencies": {"python": ["qrcode"]}` so Odoo verifies the package before activating the module.
-- **`qr.code.item` model**: Uses `qrcode.QRCode` to render a PNG into `fields.Image` via Odoo 20's `BinaryBytes`.
+- **`qr.code.item` model**: Uses `qrcode.QRCode` to render a PNG and stores base64-encoded bytes in `fields.Image`.
 
 Install and run its unit tests:
 
 ```bash
-docker compose exec odoo odoo -d odoo_dev -i qr_code_demo --without-demo --test-enable --test-tags /qr_code_demo --http-port=8070 --stop-after-init
+docker compose exec odoo odoo -d odoo_dev -i qr_code_demo --without-demo=all --test-enable --test-tags /qr_code_demo --http-port=8070 --stop-after-init
 ```
 
 ## 10. Calling Rust Heavy Compute via FFI (`addons/rust_compute_demo`)
@@ -203,5 +203,5 @@ Build, install, and run its unit tests:
 
 ```bash
 ./scripts/start.sh
-docker compose exec odoo odoo -d odoo_dev -i rust_compute_demo --without-demo --test-enable --test-tags /rust_compute_demo --http-port=8070 --stop-after-init
+docker compose exec odoo odoo -d odoo_dev -i rust_compute_demo --without-demo=all --test-enable --test-tags /rust_compute_demo --http-port=8070 --stop-after-init
 ```

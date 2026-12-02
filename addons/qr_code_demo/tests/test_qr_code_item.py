@@ -1,3 +1,5 @@
+import base64
+
 from odoo.exceptions import ValidationError
 from odoo.tests import TransactionCase, tagged
 
@@ -27,7 +29,7 @@ class TestQrCodeItem(TransactionCase):
         })
 
         self.assertTrue(item.qr_image)
-        self.assertTrue(item.qr_image.content.startswith(PNG_MAGIC_HEADER))
+        self.assertTrue(base64.b64decode(item.qr_image).startswith(PNG_MAGIC_HEADER))
 
     def test_invalid_box_size_raises_validation_error(self) -> None:
         """Verify out-of-range box_size is rejected by the model constraint.

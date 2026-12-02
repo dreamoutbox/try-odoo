@@ -1,2 +1,0 @@
-id,name,model_id,group_id/id,operation,domain
-access_cron_job_log_user,cron.job.log internal user,cron.job.log,base.group_user,crud,

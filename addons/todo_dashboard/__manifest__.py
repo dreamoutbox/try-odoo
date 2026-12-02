@@ -1,6 +1,6 @@
 {
     "name": "Todo Dashboard",
-    "version": "20.0.1.0.0",
+    "version": "18.0.1.0.0",
     "summary": "Standalone app that loads and displays live tasks from todo_app",
     "category": "Productivity",
     "author": "dreamoutbox",

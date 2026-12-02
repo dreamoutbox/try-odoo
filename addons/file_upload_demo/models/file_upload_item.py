@@ -1,3 +1,4 @@
+import base64
 from pathlib import Path
 
 from odoo import _, api, fields, models
@@ -8,6 +9,23 @@ from .allowed_extension import AllowedExtension
 MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024
 BYTES_PER_KILOBYTE = 1024
 BYTES_PER_MEGABYTE = 1024 * 1024
+
+
+def decoded_byte_size(encoded_data: bytes | str | bool) -> int:
+    """Return the decoded byte length of an Odoo Binary field value.
+
+    Parameters:
+        encoded_data (bytes | str | bool): Base64-encoded binary field value or False.
+
+    Returns:
+        int: Number of raw bytes after base64 decoding (0 when empty).
+
+    Example:
+        decoded_byte_size(base64.b64encode(b"hello"))  # 5
+    """
+    if not encoded_data:
+        return 0
+    return len(base64.b64decode(encoded_data))
 
 
 def format_byte_size(byte_count: int) -> str:
@@ -46,7 +64,7 @@ class FileUploadItem(models.Model):
     )
 
     # Single-file upload stored in Odoo's filestore via attachment=True.
-    # In Odoo 20, fields.Binary values are BinaryValue objects exposing .size, .content, and .filename.
+    # In Odoo 18, fields.Binary stores and returns base64-encoded bytes (or False).
     file_data = fields.Binary(string="Primary File", attachment=True)
     file_name = fields.Char(string="Filename")
     file_size = fields.Integer(
@@ -86,11 +104,29 @@ class FileUploadItem(models.Model):
         """
         for record in self:
             names = []
-            primary_name = record.file_name or (record.file_data.filename if record.file_data else "")
+            primary_name = record.file_name or ""
             if primary_name:
                 names.append(primary_name)
             names.extend(att.name for att in record.attachment_ids if att.name)
             record.display_filenames = ", ".join(names)
+
+    def _primary_file_size(self) -> int:
+        """Read primary file_data with bin_size=False and return its decoded byte size.
+
+        web_save() sets bin_size=True in context, which makes Binary fields return a
+        human-readable size label (e.g. b'1.23 Kb') instead of base64 content.
+
+        Parameters:
+            self (FileUploadItem): Single upload item record.
+
+        Returns:
+            int: Decoded byte length of file_data (0 when empty).
+
+        Example:
+            size = record._primary_file_size()
+        """
+        self.ensure_one()
+        return decoded_byte_size(self.with_context(bin_size=False).file_data)
 
     @api.depends("file_data", "attachment_ids", "attachment_ids.file_size")
     def _compute_file_metadata(self) -> None:
@@ -100,11 +136,11 @@ class FileUploadItem(models.Model):
             self (FileUploadItem): Recordset of upload items to compute.
 
         Example:
-            item.file_data = BinaryBytes(b"hello", filename="hello.txt")
+            item.file_data = base64.b64encode(b"hello")
             assert item.file_size == 5
         """
         for record in self:
-            primary_size = record.file_data.size if record.file_data else 0
+            primary_size = record._primary_file_size()
             attachments_size = sum(record.attachment_ids.mapped("file_size"))
             total_size = primary_size + attachments_size
             record.file_size = total_size
@@ -124,7 +160,7 @@ class FileUploadItem(models.Model):
             env["file.upload.item"].create({
                 "name": "Bad",
                 "file_name": "a.exe",
-                "file_data": BinaryBytes(b"data", filename="a.exe"),
+                "file_data": base64.b64encode(b"data"),
             })
         """
         allowed = AllowedExtension.values()
@@ -132,13 +168,13 @@ class FileUploadItem(models.Model):
             if not record.file_data:
                 continue
 
-            if record.file_data.size > MAX_FILE_SIZE_BYTES:
+            if record._primary_file_size() > MAX_FILE_SIZE_BYTES:
                 raise ValidationError(
                     _("File exceeds the maximum allowed size of %s.")
                     % format_byte_size(MAX_FILE_SIZE_BYTES)
                 )
 
-            resolved_name = record.file_name or record.file_data.filename
+            resolved_name = record.file_name
             if not resolved_name:
                 continue
 

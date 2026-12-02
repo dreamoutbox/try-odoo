@@ -1,5 +1,5 @@
 class OdooApiError(RuntimeError):
-    """Raised when an Odoo JSON-2 API request returns an HTTP or RPC error."""
+    """Raised when an Odoo JSON-RPC API request returns an HTTP or RPC error."""
 
     def __init__(
         self,

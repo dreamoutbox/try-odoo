@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_event_stream_message_user,event.stream.message.user,model_event_stream_message,base.group_user,1,1,1,1
+access_event_consumer_group_user,event.consumer.group.user,model_event_consumer_group,base.group_user,1,1,1,1
+access_event_consumer_delivery_user,event.consumer.delivery.user,model_event_consumer_delivery,base.group_user,1,1,1,1

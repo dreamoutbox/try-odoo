@@ -1,2 +1,0 @@
-id,name,model_id,group_id/id,operation,domain
-access_file_upload_item_user,file.upload.item user,file.upload.item,base.group_user,crud,

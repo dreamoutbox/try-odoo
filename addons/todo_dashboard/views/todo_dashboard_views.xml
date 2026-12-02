@@ -3,6 +3,7 @@
     <record id="view_todo_dashboard_task_list" model="ir.ui.view">
         <field name="name">todo.dashboard.task.list</field>
         <field name="model">todo.task</field>
+        <field name="priority" eval="50"/>
         <field name="arch" type="xml">
             <list string="Todo Dashboard Tasks"
                   create="false"
@@ -25,6 +26,7 @@
     <record id="view_todo_dashboard_task_search" model="ir.ui.view">
         <field name="name">todo.dashboard.task.search</field>
         <field name="model">todo.task</field>
+        <field name="priority" eval="50"/>
         <field name="arch" type="xml">
             <search string="Filter Todo Tasks">
                 <field name="name"/>

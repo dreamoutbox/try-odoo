@@ -350,7 +350,7 @@ class AsyncTask(models.Model):
             return 0
 
         total_ready = self.search_count(ready_domain)
-        self._commit_worker_progress(remaining=total_ready)
+        self._commit_worker_progress(done=0, remaining=total_ready)
 
         processed = 0
         claimable_states = {AsyncTaskState.QUEUED.value, AsyncTaskState.RETRY_WAIT.value}
@@ -366,15 +366,19 @@ class AsyncTask(models.Model):
                 }
             )
             # Commit "running" state before blocking on external I/O so the UI reflects live work.
-            self._commit_worker_progress(0)
+            self._commit_worker_progress(
+                done=processed,
+                remaining=max(total_ready - processed, 0),
+            )
 
             task._execute_single_task(allow_retry=True)
             task._notify_requester()
             processed += 1
 
-            remaining_time = self._commit_worker_progress(1)
-            if remaining_time <= 0:
-                break
+            self._commit_worker_progress(
+                done=processed,
+                remaining=max(total_ready - processed, 0),
+            )
 
         if self.search_count(self._ready_tasks_domain(fields.Datetime.now())) > 0:
             self.env.ref(CRON_XML_ID)._trigger()
@@ -383,18 +387,19 @@ class AsyncTask(models.Model):
     @api.model
     def _commit_worker_progress(
         self,
-        processed: int = 0,
         *,
-        remaining: int | None = None,
-    ) -> float:
-        """Commit cron progress and flush bus notifications when running inside ir.cron.
+        done: int = 0,
+        remaining: int = 0,
+    ) -> None:
+        """Report cron progress and commit when running inside an ir.cron context.
 
         Skips raw cr.commit() outside an ir.cron progress context so TransactionCase tests
         and manual calls stay transaction-safe.
         """
         if not self.env.context.get("ir_cron_progress_id"):
-            return float("inf")
-        return self.env["ir.cron"]._commit_progress(processed, remaining=remaining)
+            return
+        self.env["ir.cron"]._notify_progress(done=done, remaining=remaining)
+        self.env.cr.commit()
 
     def _execute_single_task(self, *, allow_retry: bool = True) -> None:
         """Execute one attempt of the task and transition to done, retry_wait, or failed."""

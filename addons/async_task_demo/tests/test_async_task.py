@@ -4,8 +4,8 @@ from unittest.mock import MagicMock, patch
 import requests
 
 from odoo import fields
+from odoo.api import call_kw
 from odoo.exceptions import UserError, ValidationError
-from odoo.service.model import call_kw
 from odoo.tests.common import TransactionCase, new_test_user
 
 from ..models.async_task_state import AsyncTaskState

@@ -9,7 +9,7 @@ from todo_demo import run_todo_crud_demo
 
 
 def main() -> int:
-    """Run the external Odoo 20 API demos for Todo CRUD and QR Code creation.
+    """Run the external Odoo 18 API demos for Todo CRUD and QR Code creation.
 
     Returns:
         int: Process exit code (0 on success, 1 on configuration or API error).

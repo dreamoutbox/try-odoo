@@ -14,7 +14,7 @@ def run_qr_code_demo(client: OdooClient, output_dir: Path) -> Path:
     """Create a qr.code.item record in Odoo and save its generated PNG locally.
 
     Parameters:
-        client (OdooClient): Authenticated Odoo JSON-2 API client.
+        client (OdooClient): Authenticated Odoo JSON-RPC API client.
         output_dir (Path): Directory where the decoded PNG image will be written.
 
     Returns:
@@ -60,10 +60,10 @@ def run_qr_code_demo(client: OdooClient, output_dir: Path) -> Path:
 
 
 def _extract_image_payload(qr_image: object, qr_id: int) -> tuple[str, str]:
-    """Extract (base64_content, filename) from Odoo 20's BinaryValue JSON object.
+    """Extract (base64_content, filename) from Odoo 18's base64 Image field value.
 
     Parameters:
-        qr_image (object): Value of the qr_image field returned by /json/2 read().
+        qr_image (object): Value of the qr_image field returned by /jsonrpc read().
         qr_id (int): Record ID used as fallback filename suffix.
 
     Returns:
@@ -73,7 +73,7 @@ def _extract_image_payload(qr_image: object, qr_id: int) -> tuple[str, str]:
         RuntimeError: If qr_image is missing or does not contain base64 content.
 
     Example:
-        b64, name = _extract_image_payload({"filename": "qr-1.png", "content": "..."}, 1)
+        b64, name = _extract_image_payload("iVBORw0KGgo...", 1)
     """
     fallback_name = f"qr_{qr_id}.png"
     if isinstance(qr_image, dict):

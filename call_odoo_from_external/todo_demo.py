@@ -7,10 +7,10 @@ HIGH_PRIORITY = "2"
 
 
 def run_todo_crud_demo(client: OdooClient) -> None:
-    """Demonstrate full CRUD plus a custom action on todo.task via JSON-2 API.
+    """Demonstrate full CRUD plus a custom action on todo.task via JSON-RPC API.
 
     Parameters:
-        client (OdooClient): Authenticated Odoo JSON-2 API client.
+        client (OdooClient): Authenticated Odoo JSON-RPC API client.
 
     Example:
         run_todo_crud_demo(OdooClient(OdooConfig.from_env()))
@@ -22,7 +22,7 @@ def run_todo_crud_demo(client: OdooClient) -> None:
         OdooModel.TODO_TASK,
         {
             "name": "External API Demo Task",
-            "description": "Created from call_odoo_from_external via /json/2.",
+            "description": "Created from call_odoo_from_external via /jsonrpc.",
             "priority": HIGH_PRIORITY,
         },
     )
@@ -47,7 +47,7 @@ def run_todo_crud_demo(client: OdooClient) -> None:
         [task_id],
         {
             "name": "External API Demo Task (Updated)",
-            "description": "Updated through POST /json/2/todo.task/write.",
+            "description": "Updated through POST /jsonrpc (object.execute_kw todo.task.write).",
         },
     )
     print(f"[UPDATE] Updated title and description for task id={task_id}")

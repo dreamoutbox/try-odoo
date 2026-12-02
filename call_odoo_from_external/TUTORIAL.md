@@ -1,6 +1,6 @@
-# Tutorial: Calling Odoo 20 from an External Python App (`/json/2`)
+# Tutorial: Calling Odoo 18 from an External Python App (`/jsonrpc`)
 
-This chapter demonstrates how an external Python application (outside Docker, with zero third-party dependencies) calls Odoo 20's **External JSON-2 API** to perform CRUD operations on `todo.task` and generate a QR code PNG via `qr.code.item`.
+This chapter demonstrates how an external Python application (outside Docker, with zero third-party dependencies) calls Odoo 18's **JSON-RPC API** (`POST /jsonrpc`) to perform CRUD operations on `todo.task` and generate a QR code PNG via `qr.code.item`.
 
 ## Architecture Overview
 
@@ -9,11 +9,11 @@ call_odoo_from_external/
 ├── start.sh                 # Wrapper script (auto-generates a dev API key if ODOO_API_KEY is unset)
 ├── generate_dev_api_key.py  # Piped into `odoo shell` by start.sh to mint a 1-day RPC API key
 ├── main.py                  # Entry point running both demos
-├── odoo_config.py           # Reads ODOO_URL, ODOO_DB, ODOO_API_KEY from env vars
+├── odoo_config.py           # Reads ODOO_URL, ODOO_DB, ODOO_USER, ODOO_API_KEY from env vars
 ├── odoo_model.py            # Enum of Odoo model technical names
 ├── odoo_method.py           # Enum of Odoo public model methods
 ├── odoo_api_error.py        # Typed exception for HTTP/RPC errors
-├── odoo_client.py           # Stdlib urllib client for POST /json/2/<model>/<method>
+├── odoo_client.py           # Stdlib urllib client for POST /jsonrpc (authenticate + execute_kw)
 ├── todo_demo.py             # Create, Read, Search, Update, Action, Delete on todo.task
 ├── qr_code_demo.py          # Creates qr.code.item and saves decoded PNG into output/
 ├── odoo_client_test.py      # Unit tests for request formatting and error handling
@@ -21,27 +21,24 @@ call_odoo_from_external/
 └── ASK.md                   # Q&A on built-in Odoo ORM methods and routes
 ```
 
-## How Odoo 20's External JSON-2 API Works
+## How Odoo 18's JSON-RPC API Works
 
-Every public method on an Odoo model is exposed via a single pattern:
+Every public method on an Odoo model is invoked through a single JSON-RPC endpoint:
 
 ```text
-POST http://<host>:8069/json/2/<model>/<method>
+POST http://<host>:8069/jsonrpc
 ```
 
-Required HTTP headers:
-- `Authorization: Bearer <API_KEY>`
-- `Content-Type: application/json`
-- `X-Odoo-Database: <db_name>` (recommended always; required when multiple databases exist)
-
-Request body:
-- JSON object containing the method's keyword arguments.
-- For recordset methods (`read`, `write`, `unlink`, custom actions like `action_mark_done`), include `"ids": [<id>, ...]`.
-- For model-level methods (`create`, `search`, `search_read`), omit `ids`.
+1. **Authenticate** (`service: "common"`, `method: "authenticate"`):
+   Pass `[db, username, api_key, {}]` to obtain the numeric user ID (`uid`).
+2. **Call Model Method** (`service: "object"`, `method: "execute_kw"`):
+   Pass `[db, uid, api_key, model, method, positional_args, kwargs]`.
+   - For recordset methods (`read`, `write`, `unlink`, `action_mark_done`), the first positional arg is `[<id>, ...]`.
+   - For model-level methods (`create`, `search`, `search_read`), omit `ids` and pass method args in `positional_args` / `kwargs`.
 
 ## Step 1: Set Up an API Key from the Odoo Web UI
 
-Odoo 20's `/json/2` endpoint requires **Bearer API Key** authentication (username/password is not accepted on `/json/2`).
+Odoo 18's `/jsonrpc` endpoint accepts your username plus an **RPC API Key** (recommended over raw password).
 
 To create an API key manually in the web UI:
 1. Open Odoo at `http://localhost:8069` and sign in (default local dev credentials: `admin` / `admin`).
@@ -89,25 +86,22 @@ print(f"GENERATED_ODOO_API_KEY={api_key}")
 
 ## Step 3: Binary and Image Fields Are Returned as Base64
 
-When reading a `fields.Binary` or `fields.Image` field (such as `qr_image` on `qr.code.item`) through `/json/2`, Odoo does **not** return raw binary bytes — JSON cannot carry arbitrary binary data.
+When reading a `fields.Binary` or `fields.Image` field (such as `qr_image` on `qr.code.item`) through `/jsonrpc`, Odoo does **not** return raw binary bytes — JSON cannot carry arbitrary binary data.
 
-In Odoo 20, `fields.Binary` / `fields.Image` values are serialized as a JSON object containing a **base64-encoded string** and the filename:
+In Odoo 18, `fields.Binary` / `fields.Image` values are returned as a **base64-encoded string**:
 
 ```json
 {
   "id": 7,
   "name": "External API QR Code",
-  "qr_image": {
-    "filename": "qr-7.png",
-    "content": "iVBORw0KGgoAAAANSUhEUgAA..."
-  }
+  "qr_image": "iVBORw0KGgoAAAANSUhEUgAA..."
 }
 ```
 
 To save the file on the client side (see `call_odoo_from_external/qr_code_demo.py`):
-1. Read `record["qr_image"]["content"]` (base64 string) and `record["qr_image"]["filename"]`.
-2. Decode with `base64.b64decode(content)`.
-3. Verify the PNG magic bytes (`\x89PNG\r\n\x1a\n`) and write the bytes to disk (`call_odoo_from_external/output/qr-<id>.png`).
+1. Read `record["qr_image"]` (base64 string).
+2. Decode with `base64.b64decode(encoded_image)`.
+3. Verify the PNG magic bytes (`\x89PNG\r\n\x1a\n`) and write the bytes to disk (`call_odoo_from_external/output/qr_<id>.png`).
 
 ## Step 4: Run the Demo and Tests
 

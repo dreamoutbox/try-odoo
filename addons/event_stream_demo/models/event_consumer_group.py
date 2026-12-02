@@ -154,6 +154,7 @@ class EventConsumerGroup(models.Model):
         """Scheduled action entry point: drain pending events for every active consumer group."""
         active_groups = self.search([("state", "=", ConsumerGroupState.ACTIVE.value)])
         notified_users = {}
+        total_processed = 0
 
         for group in active_groups:
             summary = group._consume_pending_messages()
@@ -166,20 +167,23 @@ class EventConsumerGroup(models.Model):
                 bucket["processed"] += summary["processed"]
                 bucket["failed"] += summary["failed"]
                 bucket["groups"].add(group.name)
-            self._commit_worker_progress(summary["total"])
+            total_processed += summary["total"]
+            self._commit_worker_progress(total_processed, remaining_count=0)
 
         for user, stats in notified_users.items():
             self._notify_publisher(user, stats)
 
-    def _commit_worker_progress(self, processed_count):
+    def _commit_worker_progress(self, done_count: int, remaining_count: int = 0) -> None:
         """Commit cron progress only when running inside an active ``ir.cron`` context.
 
         Args:
-            processed_count: Number of messages processed in the completed group batch.
+            done_count: Cumulative number of messages processed during this cron run.
+            remaining_count: Estimated number of remaining messages.
         """
         if not self.env.context.get("ir_cron_progress_id"):
             return
-        self.env["ir.cron"]._commit_progress(processed=processed_count)
+        self.env["ir.cron"]._notify_progress(done=done_count, remaining=remaining_count)
+        self.env.cr.commit()
 
     def _consume_pending_messages(self):
         """Fetch and process messages with ``offset > last_offset`` in strict offset order.

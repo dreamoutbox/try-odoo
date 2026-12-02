@@ -1,4 +1,4 @@
-# Odoo 20 Development Q&A
+# Odoo 18 Development Q&A
 
 ## 1. Does Odoo have auto-reload, or do I need to restart the Odoo service?
 
@@ -10,7 +10,7 @@ What happens for each type of change:
 | --- | --- | --- |
 | Python method logic (e.g., editing `action_start` in `addons/todo_app/models/todo_task.py`) | Yes (`--dev=reload`) | Save the file. Odoo's `watchdog` watcher automatically reloads Python. |
 | Existing XML views (e.g., editing `<list>` or `<form>` in `addons/todo_app/views/todo_task_views.xml`) | Yes (`--dev=xml`) | Save the file and refresh the browser. Odoo reads view XML directly from disk instead of the database. |
-| Model fields (add/rename/remove), `security/ir.access.csv`, new XML files in `__manifest__.py`, or new menus/actions | No (requires DB migration/data load) | Upgrade the module: `docker compose exec odoo odoo -d odoo_dev -u todo_app --no-http --stop-after-init`, then refresh the browser. |
+| Model fields (add/rename/remove), `security/ir.model.access.csv`, new XML files in `__manifest__.py`, or new menus/actions | No (requires DB migration/data load) | Upgrade the module: `docker compose exec odoo odoo -d odoo_dev -u todo_app --no-http --stop-after-init`, then refresh the browser. |
 | `config/odoo.conf` or `docker-compose.yml` | No | Restart the stack with `./scripts/stop.sh && ./scripts/start.sh`. |
 
 ## 2. Are `_menus` and `_task_views` required suffixes, or just naming conventions?
@@ -18,7 +18,7 @@ What happens for each type of change:
 They are **just naming conventions** (recommended by Odoo's module guidelines: `<model>_views.xml` and `<app>_menus.xml`).
 
 - **XML files**: Odoo does not auto-discover XML files by filename. It only loads the files explicitly listed in `"data"` in `addons/todo_app/__manifest__.py`, in the exact order listed. You could rename `todo_task_views.xml` to `anything.xml` and it would work as long as `__manifest__.py` points to `views/anything.xml`.
-- **CSV files (important exception)**: CSV filenames *are* significant. Odoo derives the target model name from the filename, so `security/ir.access.csv` must match the `ir.access` model name.
+- **CSV files (important exception)**: CSV filenames *are* significant. Odoo derives the target model name from the filename, so `security/ir.model.access.csv` must match the `ir.model.access` model name.
 
 ## 3. Does `<button>` invoke Python methods by the `name` attribute?
 

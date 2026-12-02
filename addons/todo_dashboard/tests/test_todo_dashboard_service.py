@@ -77,3 +77,22 @@ class TestTodoDashboardService(TransactionCase):
         root_menu = self.env.ref("todo_dashboard.menu_todo_dashboard_root")
         visible_menus = self.env["ir.ui.menu"].with_user(admin_user)._visible_menu_ids()
         self.assertIn(root_menu.id, visible_menus)
+
+    def test_default_todo_task_views_remain_editable(self) -> None:
+        """Verify todo_dashboard views do not override todo_app's default list/search views.
+
+        Parameters:
+            self (TestTodoDashboardService): Odoo test case instance.
+
+        Example:
+            Run via: odoo -d odoo_dev --test-tags /todo_dashboard --http-port=8070 --stop-after-init
+        """
+        task_model = self.env["todo.task"]
+        self.assertEqual(
+            task_model.get_view(view_type="list")["id"],
+            self.env.ref("todo_app.view_todo_task_list").id,
+        )
+        self.assertEqual(
+            task_model.get_view(view_type="search")["id"],
+            self.env.ref("todo_app.view_todo_task_search").id,
+        )

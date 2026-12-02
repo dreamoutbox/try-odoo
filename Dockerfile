@@ -4,7 +4,7 @@ WORKDIR /build
 COPY rust/compute_ffi /build
 RUN cargo test --release && cargo build --release
 
-FROM odoo:20
+FROM odoo:18
 
 USER root
 COPY requirements.txt /tmp/requirements.txt

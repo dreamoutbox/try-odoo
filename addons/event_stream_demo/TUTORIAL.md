@@ -22,7 +22,7 @@ When external microservices (Go, Rust, Java, Node.js) need to subscribe at high 
 - **Odoo as Producer**: Never call `kafka_producer.send(...)` directly inside `create()`/`write()`! Odoo rolls back and retries transactions on serialization conflicts or validation errors — publishing mid-transaction leaks **phantom events**. Instead:
   - Write to an Odoo Outbox table (`event.stream.message`) in the same DB transaction, then have a background relay (`ir.cron` or **Debezium CDC** reading PostgreSQL WAL) push rows to Kafka.
   - Or enqueue the publish in `self.env.cr.postcommit.add(...)` for best-effort fire-and-forget.
-- **Odoo as Consumer**: Run a lightweight external Python worker (`confluent-kafka` / `pika`) that consumes from Kafka and calls Odoo via the **JSON-2 API** (`/json/2/<model>/<method>`), or uses Odoo's ORM directly in a dedicated worker process.
+- **Odoo as Consumer**: Run a lightweight external Python worker (`confluent-kafka` / `pika`) that consumes from Kafka and calls Odoo via the **JSON-RPC API** (`POST /jsonrpc` with `object.execute_kw`), or uses Odoo's ORM directly in a dedicated worker process.
 
 ---
 
@@ -69,7 +69,7 @@ Imagine an e-commerce order lifecycle where the Order service should **not** har
 - `models/event_consumer_group.py` (`event.consumer.group`):
   - Tracks `last_offset`, computes `latest_topic_offset` and `lag = max(0, latest - last_offset)`.
   - Supports **Pause / Resume**, **Replay from Offset 0**, and isolated error handling per group.
-  - `_cron_consume_all_groups()` drains active groups and commits progress via `ir.cron._commit_progress()`.
+  - `_cron_consume_all_groups()` drains active groups and commits progress via `ir.cron._notify_progress()` + `cr.commit()`.
 - `models/event_consumer_delivery.py` (`event.consumer.delivery`):
   - Audit trail and **Dead Letter Queue (DLQ)** for every `(group, message)` execution.
   - Includes **Redrive (DLQ)** to re-run failed deliveries once the root cause is fixed.
